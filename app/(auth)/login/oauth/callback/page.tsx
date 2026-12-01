@@ -13,7 +13,17 @@ import { tr } from "@/lib/i18n/translations"
 
 type HemisRole = "student" | "employee" | "tutor" | "auto"
 
-function CallbackCard({ message, error }: { message: string; error?: string | null }) {
+// Backend token almashinuvi xatosining aniq turi (error=...) → tarjima kaliti.
+// Ilgari hammasi "oauth_failed" + "Client ID mos emas" bo'lib chiqardi — HEMIS
+// shunchaki band/sekin bo'lganda ham (talaba 5-6-urinishda kirib ketardi).
+const TOKEN_ERROR_KEYS: Record<string, string> = {
+  hemis_busy: "oauthCallback.hemisBusy",
+  hemis_unavailable: "oauthCallback.hemisUnavailable",
+  oauth_code_invalid: "oauthCallback.codeInvalid",
+  oauth_client_mismatch: "oauthCallback.clientMismatch",
+}
+
+function CallbackCard({ message, error, details }: { message: string; error?: string | null; details?: string | null }) {
   const { t } = useLanguage()
   // Backend xabari o'zbekcha keladi — aniqlash shu matn bo'yicha, ko'rsatish tarjimada
   const isSessionMismatch = Boolean(error?.includes("HEMIS sessiyasida boshqa foydalanuvchi ochiq"))
@@ -39,6 +49,22 @@ function CallbackCard({ message, error }: { message: string; error?: string | nu
               ? t("oauthCallback.switchDesc")
               : error || message}
           </p>
+          {error && !isSessionMismatch && (
+            <div className="mt-5 flex flex-col gap-2">
+              {details && (
+                <p className="break-words text-[11px] leading-4" style={{ color: "var(--lms-muted)", fontFamily: "var(--font-poppins)" }}>
+                  HEMIS: {details}
+                </p>
+              )}
+              <Link
+                href="/login"
+                className="rounded-[5px] px-4 py-2.5 text-sm font-semibold text-white"
+                style={{ backgroundColor: "var(--lms-button)", fontFamily: "var(--font-poppins)" }}
+              >
+                {t("oauthCallback.tryAgain")}
+              </Link>
+            </div>
+          )}
           {isSessionMismatch && (
             <div className="mt-5 flex flex-col gap-2">
               <div className="rounded-[8px] p-3 text-left text-xs leading-5" style={{ backgroundColor: "var(--lms-bg)", color: "var(--lms-muted)", fontFamily: "var(--font-poppins)" }}>
@@ -564,6 +590,7 @@ function OAuthCallbackContent() {
   // Xabar kaliti saqlanadi — til almashsa ham to'g'ri tilda ko'rinadi
   const [messageKey, setMessageKey] = useState("oauthCallback.checking")
   const [error, setError] = useState<string | null>(null)
+  const [details, setDetails] = useState<string | null>(null)
   const [notMasofaviy, setNotMasofaviy] = useState(false)
   const [cancelledStudent, setCancelledStudent] = useState(false)
 
@@ -630,13 +657,18 @@ function OAuthCallbackContent() {
           setCancelledStudent(true)
           return
         }
+        setDetails(searchParams.get("details"))
+        const tokenErrorKey = TOKEN_ERROR_KEYS[oauthError]
+        if (tokenErrorKey) {
+          setError(tr(tokenErrorKey))
+          return
+        }
         const description = oauthDescription ? ` - ${oauthDescription}` : ""
         const message = tr("oauthCallback.oauthError", { error: `${oauthError}${description}` })
-        setError(
-          message.includes("HEMIS sessiyasida boshqa foydalanuvchi ochiq")
-            ? message
-            : `${message}. ${tr("oauthCallback.clientMismatch")}`
-        )
+        // "Client ID mos emas" faqat HEMIS'ning o'zi klientni rad etganda —
+        // boshqa xatolarda (oauth_failed, tarmoq, ...) bu jumla chalg'itardi
+        const isClientError = oauthError === "invalid_client" || oauthError === "unauthorized_client"
+        setError(isClientError ? `${message}. ${tr("oauthCallback.clientMismatch")}` : message)
         return
       }
       if (!code || !state) {
@@ -686,7 +718,7 @@ function OAuthCallbackContent() {
     return <NotMasofaviyScreen />
   }
 
-  return <CallbackCard message={t(messageKey)} error={error} />
+  return <CallbackCard message={t(messageKey)} error={error} details={details} />
 }
 
 function CallbackFallback() {
