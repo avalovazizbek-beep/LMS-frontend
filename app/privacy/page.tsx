@@ -2,11 +2,11 @@ import { PublicDoc, Section, MailLink } from "@/components/public/PublicDoc"
 
 export const metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy of the SamISI (SIES) Distance Learning System, including the Zoom integration",
+  description: "Privacy Policy of the SamISI (SIES) Distance Learning System and the SamISI LMS mobile app, including the Zoom integration",
 }
 
-const UPDATED_EN = "Last updated: October 14, 2026"
-const UPDATED_UZ = "Oxirgi yangilanish: 2026-yil 14-oktyabr"
+const UPDATED_EN = "Last updated: December 2, 2026"
+const UPDATED_UZ = "Oxirgi yangilanish: 2026-yil 2-dekabr"
 
 const list = "list-disc pl-5 space-y-1"
 
@@ -30,6 +30,7 @@ function English() {
         <p><b>Meeting data.</b> When a teacher creates a class meeting with Zoom, we store the meeting topic, time, the Zoom meeting ID, the join link and password returned by Zoom, and the host start link.</p>
         <p>We request only the Zoom permissions needed for this: reading the connected user&apos;s basic profile (to show which account is connected) and creating meetings for that user.</p>
         <p><b>Technical data.</b> A sign-in token and the chosen interface language are kept in the user&apos;s browser. Our server keeps standard logs (IP address, time, requested address) for security and troubleshooting.</p>
+        <p><b>Mobile app.</b> The SamISI LMS app for Android and iOS (package uz.sies.lms) uses the same HEMIS sign-in and shows the same data as the website: schedule, course materials, attendance, grades, contract payments, online classes and notifications. The app keeps the sign-in token and a 4-digit app passcode (only as a salted hash) in the phone&apos;s secure storage (Android Keystore / iOS Keychain). Unlocking with a fingerprint or Face ID is done by the phone&apos;s operating system: the app receives only a yes/no result and never sees, stores or sends biometric data. The app contains no advertising or analytics tools and does not access the phone&apos;s location, contacts, camera, microphone or files.</p>
       </Section>
 
       <Section title="3. How we use the data and on what basis">
@@ -75,6 +76,7 @@ function English() {
 
       <Section title="9. How to exercise your rights">
         <p>Send a request to <MailLink />. Include your full name, your HEMIS login and your group or department, and say which right you want to use and for what data. We may ask you to confirm your identity before acting on the request.</p>
+        <p>The same address is used to request deletion of your account and data in the System, including everything shown in the mobile app. Signing out of the mobile app immediately deletes the sign-in token and passcode from the phone.</p>
         <p>We answer within 30 days, free of charge. Teachers can also disconnect Zoom and delete their Zoom data themselves at any time on the Profile page.</p>
       </Section>
 
@@ -106,6 +108,7 @@ function Uzbek() {
         <p><b>Meeting ma&apos;lumotlari.</b> O&apos;qituvchi Zoom orqali dars yaratganda meeting mavzusi, vaqti, Zoom meeting ID, Zoom qaytargan join havolasi va paroli hamda host (boshlash) havolasi saqlanadi.</p>
         <p>Zoom&apos;dan faqat shu uchun kerakli ruxsatlar so&apos;raladi: ulangan foydalanuvchining asosiy profilini o&apos;qish (qaysi hisob ulanganini ko&apos;rsatish uchun) va uning nomidan meeting yaratish.</p>
         <p><b>Texnik ma&apos;lumotlar.</b> Kirish tokeni va tanlangan interfeys tili foydalanuvchi brauzerida saqlanadi. Serverimiz xavfsizlik va nosozliklarni aniqlash uchun odatiy jurnallarni (IP manzil, vaqt, so&apos;ralgan manzil) yuritadi.</p>
+        <p><b>Mobil ilova.</b> Android va iOS uchun SamISI LMS ilovasi (uz.sies.lms) xuddi sayt kabi HEMIS orqali kiradi va saytdagi ma&apos;lumotlarni ko&apos;rsatadi: dars jadvali, fan materiallari, davomat, baholar, kontrakt to&apos;lovlari, onlayn darslar va xabarlar. Ilova kirish tokeni va 4 xonali kirish kodini (faqat tuzlangan xesh ko&apos;rinishida) telefonning himoyalangan xotirasida (Android Keystore / iOS Keychain) saqlaydi. Barmoq izi yoki Face ID bilan ochishni telefonning operatsion tizimi bajaradi: ilova faqat &quot;ha/yo&apos;q&quot; natijasini oladi, biometrik ma&apos;lumotni ko&apos;rmaydi, saqlamaydi va yubormaydi. Ilovada reklama yoki analitika vositalari yo&apos;q, u telefonning joylashuvi, kontaktlari, kamerasi, mikrofoni yoki fayllaridan foydalanmaydi.</p>
       </Section>
 
       <Section title="3. Ma'lumotlar nima uchun va qanday asosda ishlatiladi">
@@ -151,6 +154,7 @@ function Uzbek() {
 
       <Section title="9. Huquqlardan qanday foydalaniladi">
         <p><MailLink /> manziliga so&apos;rov yuboring. Unda ism-familiyangiz, HEMIS loginingiz va guruh yoki bo&apos;limingizni, qaysi huquqdan va qaysi ma&apos;lumot bo&apos;yicha foydalanmoqchi ekaningizni yozing. So&apos;rovni bajarishdan oldin shaxsingizni tasdiqlashni so&apos;rashimiz mumkin.</p>
+        <p>Tizimdagi hisobingiz va ma&apos;lumotlaringizni (mobil ilovada ko&apos;rinadiganlarini ham) o&apos;chirishni ham shu manzil orqali so&apos;rash mumkin. Mobil ilovadan chiqilganda kirish tokeni va kirish kodi telefondan darhol o&apos;chiriladi.</p>
         <p>So&apos;rovga 30 kun ichida, bepul javob beramiz. O&apos;qituvchilar Zoom&apos;ni uzish va Zoom ma&apos;lumotlarini o&apos;chirishni istalgan vaqtda Profil sahifasida o&apos;zlari ham qila oladi.</p>
       </Section>
 
