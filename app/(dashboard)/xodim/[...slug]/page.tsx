@@ -164,7 +164,9 @@ const pageConfigs: Record<string, PageConfig> = {
     descriptionKey: "xodimSlug.fanResurslari.description",
     resource: "subject-resources",
     actionKey: "xodimSlug.fanResurslari.action",
-    actionHref: "/xodim/fan-resurslari/yaratish",
+    // Resurs mavzu ichida yaratiladi — talaba faqat mavzuga bog'langan
+    // resurslarni ko'radi (eski "yaratish" formasi mavzusiz yozuv qilardi)
+    actionHref: "/oqituvchi-kabineti/fan-resurslari",
     filters: ["Fakultet", "O'quv reja", "Fanlar ro'yxati", "Mashg'ulot", "Xodim", "Til", "Qidirish"],
     fields: [
       { label: "Sarlavha", keys: ["title", "name", "comment"] },
