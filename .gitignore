@@ -52,3 +52,8 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Lokal SQLite fayllari (ichida haqiqiy foydalanuvchi ma'lumoti bo'lishi mumkin)
+prisma/dev.db
+prisma/prisma/dev.db
+*.db-journal
