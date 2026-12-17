@@ -1,15 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { X, ChevronLeft, ChevronRight, FileText, Download, Send, Loader2 } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
+import { X, ChevronLeft, ChevronRight, Send, Loader2 } from "lucide-react"
 import { announcementsApi, type Announcement } from "@/lib/api"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
+import { AnnouncementContent } from "@/components/announcements/AnnouncementContent"
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+/** Rejalashtirilgan e'lon vaqti kelganda sahifa yangilanmasa ham chiqsin */
+const RECHECK_MS = 4 * 60_000
+const EXAM_ROUTE = /^\/(test|imtihonlar)\/[^/]+/
 
 export function AnnouncementModal() {
   const { t } = useLanguage()
@@ -19,15 +19,47 @@ export function AnnouncementModal() {
   const [sending, setSending] = useState(false)
   const [replyError, setReplyError] = useState(false)
 
+  const pathname = usePathname()
+  // Test paytida va ochiq e'lon ustidan (javob yozilayotgan bo'lishi mumkin) yangisi chiqmaydi
+  const onExam = EXAM_ROUTE.test(pathname ?? "")
+  const held = onExam || items.length > 0
+  const heldRef = useRef(held)
+  useEffect(() => { heldRef.current = held }, [held])
+
   useEffect(() => {
     let cancelled = false
-    announcementsApi.mine()
-      .then(res => { if (!cancelled) setItems(res.data ?? []) })
-      .catch(() => { /* jimgina e'tiborsiz qoldirish — bu login popup, asosiy oqimga ta'sir qilmasin */ })
-    return () => { cancelled = true }
-  }, [])
+    let last = 0
+    const load = () => {
+      if (heldRef.current || document.visibilityState !== "visible" || Date.now() - last < 30_000) return
+      last = Date.now()
+      announcementsApi.mine()
+        .then(res => {
+          if (cancelled || heldRef.current) return
+          setItems(res.data ?? [])
+          setIndex(0)
+        })
+        .catch(() => { /* jimgina e'tiborsiz qoldirish — bu login popup, asosiy oqimga ta'sir qilmasin */ })
+    }
+    load()
+    const timer = setInterval(load, RECHECK_MS)
+    document.addEventListener("visibilitychange", load)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", load)
+    }
+  }, [onExam])
 
-  if (items.length === 0) return null
+  // "Ko'rildi" hisobi — ekranda turgan e'lon uchun bir marta
+  const currentId = items.length && !onExam ? items[Math.min(index, items.length - 1)].id : null
+  const seenRef = useRef(new Set<number>())
+  useEffect(() => {
+    if (currentId == null || seenRef.current.has(currentId)) return
+    seenRef.current.add(currentId)
+    announcementsApi.seen([currentId]).catch(() => {})
+  }, [currentId])
+
+  if (items.length === 0 || onExam) return null
 
   const current = items[Math.min(index, items.length - 1)]
   const hasMultiple = items.length > 1
@@ -69,7 +101,7 @@ export function AnnouncementModal() {
     >
       <div className="w-full max-w-lg rounded-[14px] bg-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between px-5 py-3 shrink-0" style={{ borderBottom: "1px solid rgba(1,41,112,0.08)" }}>
-          <div className="text-xs font-medium" style={{ color: "#7293b9", fontFamily: "var(--font-poppins)" }}>
+          <div className="text-xs font-medium text-[#7293b9]" style={{ fontFamily: "var(--font-poppins)" }}>
             {hasMultiple ? t("announcementModal.counter", { current: index + 1, total: items.length }) : ""}
           </div>
           {!currentNeedsReply && (
@@ -78,69 +110,17 @@ export function AnnouncementModal() {
               aria-label={t("announcementModal.closeAriaLabel")}
               className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#f0f5ff] transition-colors"
             >
-              <X className="w-4 h-4" style={{ color: "#7293b9" }} />
+              <X className="w-4 h-4 text-[#7293b9]" />
             </button>
           )}
         </div>
 
         <div className="overflow-y-auto flex-1">
-          {current.file?.mediaKind === "video" && (
-            <video
-              key={current.id}
-              controls
-              playsInline
-              controlsList="nodownload"
-              preload="metadata"
-              className="w-full bg-black"
-              style={{ maxHeight: "50vh" }}
-              src={announcementsApi.fileUrl(current.id)}
-            />
-          )}
-          {current.file?.mediaKind === "image" && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={current.id} src={announcementsApi.fileUrl(current.id)} alt={current.title ?? ""} className="w-full object-contain" style={{ maxHeight: "50vh" }} />
-          )}
-          {current.file?.mediaKind === "file" && (
-            <a
-              href={announcementsApi.fileUrl(current.id)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 mx-5 mt-4 p-4 rounded-[10px] hover:shadow-md transition-shadow"
-              style={{ border: "1px solid rgba(1,41,112,0.1)" }}
-            >
-              <div className="w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0" style={{ backgroundColor: "#eef4ff" }}>
-                <FileText className="w-5 h-5" style={{ color: "#0e58a8" }} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium truncate" style={{ color: "#012970", fontFamily: "var(--font-poppins)" }}>
-                  {current.file.originalName}
-                </div>
-                <div className="text-xs mt-0.5" style={{ color: "#7293b9", fontFamily: "var(--font-poppins)" }}>
-                  {formatSize(current.file.size)}
-                </div>
-              </div>
-              <Download className="w-4 h-4 shrink-0" style={{ color: "#7293b9" }} />
-            </a>
-          )}
-
-          {(current.title || current.message) && (
-            <div className="px-5 py-4 flex flex-col gap-2">
-              {current.title && (
-                <h2 className="text-lg font-semibold" style={{ color: "#012970", fontFamily: "var(--font-poppins)" }}>
-                  {current.title}
-                </h2>
-              )}
-              {current.message && (
-                <p className="text-sm whitespace-pre-wrap" style={{ color: "#516a8f", fontFamily: "var(--font-poppins)" }}>
-                  {current.message}
-                </p>
-              )}
-            </div>
-          )}
+          <AnnouncementContent item={current} fileUrl={announcementsApi.fileUrl(current.id)} />
 
           {currentNeedsReply && (
             <div className="px-5 pb-4 flex flex-col gap-2">
-              <label htmlFor={`announcement-reply-${current.id}`} className="text-xs font-medium" style={{ color: "#012970", fontFamily: "var(--font-poppins)" }}>
+              <label htmlFor={`announcement-reply-${current.id}`} className="text-xs font-medium text-[#012970]" style={{ fontFamily: "var(--font-poppins)" }}>
                 {t("announcementModal.replyLabel")}
               </label>
               <textarea
@@ -169,7 +149,7 @@ export function AnnouncementModal() {
                 aria-label={t("announcementModal.prevAriaLabel")}
                 className="w-9 h-9 rounded-full flex items-center justify-center disabled:opacity-30 hover:bg-[#f0f5ff] transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" style={{ color: "#012970" }} />
+                <ChevronLeft className="w-4 h-4 text-[#012970]" />
               </button>
               <button
                 onClick={() => setIndex(i => Math.min(items.length - 1, i + 1))}
@@ -177,7 +157,7 @@ export function AnnouncementModal() {
                 aria-label={t("announcementModal.nextAriaLabel")}
                 className="w-9 h-9 rounded-full flex items-center justify-center disabled:opacity-30 hover:bg-[#f0f5ff] transition-colors"
               >
-                <ChevronRight className="w-4 h-4" style={{ color: "#012970" }} />
+                <ChevronRight className="w-4 h-4 text-[#012970]" />
               </button>
             </>
           )}

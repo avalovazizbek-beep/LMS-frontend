@@ -1,0 +1,22 @@
+/* Qishki bezak yoqilganda sahifaning o'ziga ta'sir qiladigan qoidalar
+   (html[data-winter] ni WinterScene qo'yadi) */
+html[data-winter] {
+  --winter-ground: clamp(30px, 5.6vh, 72px);
+  --winter-man: clamp(82px, 9.4vw, 232px);
+}
+/* Sahifa oxirgi qatori qor va qorbobo ostida qolmasin */
+html[data-winter="full"] {
+  --winter-page: calc(var(--winter-man) * 0.8);
+}
+html[data-winter="full"] main {
+  padding-bottom: var(--winter-page);
+}
+html[data-winter="full"] .adm-sidebar {
+  padding-bottom: calc(var(--winter-ground) * 0.85);
+}
+@media (max-height: 699px) {
+  /* past ekranda menyu ostidagi surat yashirin — oxirgi bandlarga joy */
+  html[data-winter="full"] aside nav {
+    padding-bottom: var(--winter-ground);
+  }
+}

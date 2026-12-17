@@ -162,7 +162,7 @@ export default function MurojaatlarPage() {
 
   if (selectedId !== null) {
     return (
-      <div className="flex flex-col gap-4 p-4 sm:p-8 h-[calc(100vh-64px)]">
+      <div className="flex flex-col gap-4 p-4 sm:p-8 h-[calc(100vh-64px-var(--winter-page,0px))]">
         <ConversationThread
           conversationId={selectedId}
           onBack={() => { setSelectedId(null); refetch() }}

@@ -3387,23 +3387,25 @@ export const adminApi = {
 
   announcements: () => get<ListRes<AdminAnnouncement>>("/api/admin/announcements"),
 
-  createAnnouncement: (body: { title?: string; message?: string; audience: AnnouncementAudience; requireReply?: boolean }) =>
-    post<ItemRes<AdminAnnouncement>>("/api/admin/announcements", body),
+  createAnnouncement: (body: AnnouncementInput) => post<ItemRes<AdminAnnouncement>>("/api/admin/announcements", body),
 
-  uploadAnnouncement: (
-    file: File,
-    meta: { audience: AnnouncementAudience; title?: string; message?: string; requireReply?: boolean },
-    onProgress?: (percent: number) => void
-  ) => {
-    const { requireReply, ...rest } = meta
-    const q = new URLSearchParams(buildParams({ ...rest, ...(requireReply ? { requireReply: "1" } : {}), filename: file.name })).toString()
-    return onProgress
-      ? rawUploadWithProgress<ItemRes<AdminAnnouncement>>(`/api/admin/announcements/upload?${q}`, file, onProgress)
-      : rawUpload<ItemRes<AdminAnnouncement>>(`/api/admin/announcements/upload?${q}`, file)
+  uploadAnnouncement: (file: File, meta: AnnouncementInput, onProgress: (percent: number) => void) => {
+    const q = new URLSearchParams({ filename: file.name })
+    for (const [key, value] of Object.entries(meta)) {
+      if (value == null || value === false) continue
+      q.set(key, value === true ? "1" : String(value))
+    }
+    return rawUploadWithProgress<ItemRes<AdminAnnouncement>>(`/api/admin/announcements/upload?${q}`, file, onProgress)
   },
 
-  updateAnnouncement: (id: number, body: { title?: string | null; message?: string | null; audience?: AnnouncementAudience; requireReply?: boolean }) =>
-    put<MsgRes>(`/api/admin/announcements/${id}`, body),
+  /** Yuborilgan maydonlargina o'zgaradi. removeFile — fayl olib tashlanadi;
+      resurface — avval yopganlarga ham yana ko'rsatiladi (bildirishnoma ham qayta ketadi) */
+  updateAnnouncement: (id: number, body: Partial<AnnouncementInput> & { removeFile?: boolean; resurface?: boolean }) =>
+    put<ItemRes<AdminAnnouncement>>(`/api/admin/announcements/${id}`, body),
+
+  /** E'lonning biriktirilgan faylini almashtirish */
+  replaceAnnouncementFile: (id: number, file: File, onProgress: (percent: number) => void) =>
+    rawUploadWithProgress<ItemRes<AdminAnnouncement>>(`/api/admin/announcements/${id}/file?${new URLSearchParams({ filename: file.name })}`, file, onProgress),
 
   /** "Javob talab qilinsin" e'loniga xodimlar yozgan javoblar */
   announcementReplies: (id: number) => get<ListRes<AnnouncementReply>>(`/api/admin/announcements/${id}/replies`),
@@ -3454,11 +3456,38 @@ export interface Announcement {
   /** Joriy foydalanuvchi javob yozib bo'lganmi */
   replied?: boolean
   file: AnnouncementFileInfo | null
+  /** Muhim — boshqalaridan oldin, qizil belgi bilan */
+  isImportant?: boolean
+  /** "Havolani ochish" tugmasi */
+  linkUrl?: string | null
   createdAt: string
+}
+
+/** Yaratish / tahrirlash. startsAt/endsAt (ISO): null — cheklovsiz */
+export interface AnnouncementInput {
+  title: string | null
+  message: string | null
+  audience: AnnouncementAudience
+  requireReply?: boolean
+  startsAt?: string | null
+  endsAt?: string | null
+  isImportant?: boolean
+  /** Qoralama — saqlanadi, lekin hech kimga ko'rinmaydi */
+  isDraft?: boolean
+  linkUrl?: string | null
+  /** Ochilganda qo'ng'iroqcha va telefonga bildirishnoma */
+  notify?: boolean
 }
 
 export interface AdminAnnouncement extends Announcement {
   isActive: boolean
+  /** Rejalashtirish: ochilish / tugash vaqti (ISO), null — cheklovsiz */
+  startsAt: string | null
+  endsAt: string | null
+  isDraft: boolean
+  notify: boolean
+  notifiedAt: string | null
+  viewCount?: number
   createdByName: string | null
   updatedAt: string
   replyCount?: number
@@ -3473,11 +3502,27 @@ export interface AnnouncementReply {
   createdAt: string
 }
 
+/* ── Sayt bezaklari (qor yog'ishi) — tokensiz, kirish sahifasi ham o'qiydi ── */
+export interface WinterConfig {
+  enabled: boolean
+  /** 1 (juda sekin) — 10 (juda tez) */
+  speed: number
+}
+
+export const siteApi = {
+  effects: async (): Promise<{ data?: { winter?: WinterConfig } } | null> => {
+    const res = await fetch(`${BASE}/api/site/effects`, { headers: { "ngrok-skip-browser-warning": "true" } })
+    return res.ok ? res.json() : null
+  },
+}
+
 export const announcementsApi = {
   mine: () => get<ListRes<Announcement>>("/api/announcements/mine"),
   // Yo'riqnoma sahifasi uchun — popup'da "X" bosib yopilgan bo'lsa ham
   // ko'rinadigan, auditoriyaga mos barcha faol e'lonlar.
   guide: () => get<ListRes<Announcement>>("/api/announcements/guide"),
+  /** "Ko'rildi" hisobi — e'lon ekranda ochilganda */
+  seen: (ids: number[]) => post<MsgRes>("/api/announcements/seen", { ids }),
   dismiss: (ids: number[]) => post<MsgRes>("/api/announcements/dismiss", { ids }),
   reply: (id: number, body: string) => post<MsgRes>(`/api/announcements/${id}/reply`, { body }),
   fileUrl: (id: number) => `${BASE}/api/announcements/${id}/file?token=${encodeURIComponent(getToken() ?? "")}`,

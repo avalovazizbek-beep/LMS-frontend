@@ -8,6 +8,7 @@ import { DEFAULT_LANG, LANG_COOKIE, isLang, languageInfo } from "@/lib/i18n/tran
 import { cn } from "@/lib/utils"
 import SplashScreen from "@/components/SplashScreen"
 import DevtoolsGuard from "@/components/DevtoolsGuard"
+import WinterScene from "@/components/winter/WinterScene"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -100,7 +101,10 @@ export default async function RootLayout({
         <LanguageProvider initialLang={initialLang}>
           <SplashScreen />
           <DevtoolsGuard />
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            {children}
+            <WinterScene />
+          </ThemeProvider>
         </LanguageProvider>
       </body>
     </html>

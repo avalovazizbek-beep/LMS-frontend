@@ -5,10 +5,12 @@
   maketdagi nisbatda chiqadi.
     --s  — interfeys masshtabi (ekranga sig'adigan)
     --p  — fon rasmi masshtabi (background-size: cover bilan bir xil)
+    --c  — o'rtadagi karta masshtabi (2026-12-17: foydalanuvchi so'rovi bilan kichraytirildi)
 */
 .root {
   --s: min(calc(100vw / 1280), calc(100vh / 720));
   --p: max(calc(100vw / 1280), calc(100vh / 720));
+  --c: calc(var(--s) * 0.84);
   --ink: #15388f;
   --muted: #3d4b68;
   --line: rgba(50, 100, 190, 0.32);
@@ -191,20 +193,20 @@
 }
 .cardWrap {
   position: relative;
-  width: calc(var(--s) * 406);
-  padding-top: calc(var(--s) * 88);
+  width: calc(var(--c) * 406);
+  padding-top: calc(var(--c) * 88);
 }
 .card {
   position: relative;
-  border-radius: calc(var(--s) * 17);
-  padding: calc(var(--s) * 53) calc(var(--s) * 20) calc(var(--s) * 28);
+  border-radius: calc(var(--c) * 21);
+  padding: calc(var(--c) * 53) calc(var(--c) * 20) calc(var(--c) * 28);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 calc(var(--s) * 12) calc(var(--s) * 40) rgba(40, 95, 190, 0.18),
-    0 calc(var(--s) * 2) calc(var(--s) * 8) rgba(40, 95, 190, 0.08);
-  backdrop-filter: blur(calc(var(--s) * 12)) saturate(1.15);
-  -webkit-backdrop-filter: blur(calc(var(--s) * 12)) saturate(1.15);
+    0 calc(var(--c) * 18) calc(var(--c) * 48) rgba(40, 95, 190, 0.16),
+    0 calc(var(--c) * 2) calc(var(--c) * 6) rgba(40, 95, 190, 0.05);
+  backdrop-filter: blur(calc(var(--c) * 12)) saturate(1.15);
+  -webkit-backdrop-filter: blur(calc(var(--c) * 12)) saturate(1.15);
 }
 .halo {
   position: absolute;
@@ -212,8 +214,8 @@
   left: 50%;
   top: 0;
   transform: translate(-50%, -50%);
-  width: calc(var(--s) * 168);
-  height: calc(var(--s) * 168);
+  width: calc(var(--c) * 168);
+  height: calc(var(--c) * 168);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -232,28 +234,28 @@
 }
 .haloInner {
   position: relative;
-  width: calc(var(--s) * 112);
-  height: calc(var(--s) * 112);
+  width: calc(var(--c) * 112);
+  height: calc(var(--c) * 112);
   border-radius: 50%;
-  border: max(1px, calc(var(--s) * 1.5)) solid rgba(255, 255, 255, 0.95);
+  border: max(1px, calc(var(--c) * 1.5)) solid rgba(255, 255, 255, 0.95);
   background: linear-gradient(180deg, rgba(216, 232, 254, 0.75), rgba(240, 246, 255, 0.85));
-  box-shadow: 0 calc(var(--s) * 6) calc(var(--s) * 20) rgba(50, 115, 220, 0.2);
+  box-shadow: 0 calc(var(--c) * 6) calc(var(--c) * 20) rgba(50, 115, 220, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .haloLogo {
-  width: calc(var(--s) * 106);
-  height: calc(var(--s) * 106);
+  width: calc(var(--c) * 106);
+  height: calc(var(--c) * 106);
   max-width: none;
-  filter: drop-shadow(0 calc(var(--s) * 4) calc(var(--s) * 10) rgba(15, 70, 190, 0.3));
+  filter: drop-shadow(0 calc(var(--c) * 4) calc(var(--c) * 10) rgba(15, 70, 190, 0.3));
 }
 
 .title {
   position: relative;
   text-align: center;
-  font-size: calc(var(--s) * 27.5);
-  line-height: calc(var(--s) * 33);
+  font-size: calc(var(--c) * 27.5);
+  line-height: calc(var(--c) * 33);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #16388f;
@@ -261,8 +263,8 @@
 .divider {
   display: flex;
   align-items: center;
-  gap: calc(var(--s) * 13);
-  padding: 0 calc(var(--s) * 12);
+  gap: calc(var(--c) * 13);
+  padding: 0 calc(var(--c) * 12);
 }
 .divider::before,
 .divider::after {
@@ -280,16 +282,16 @@
   -webkit-mask-image: linear-gradient(to left, transparent, #000 30%);
 }
 .subtitle {
-  margin-top: calc(var(--s) * 8);
-  font-size: calc(var(--s) * 16);
-  line-height: calc(var(--s) * 20);
+  margin-top: calc(var(--c) * 8);
+  font-size: calc(var(--c) * 16);
+  line-height: calc(var(--c) * 20);
   color: var(--muted);
 }
 .question {
-  margin-top: calc(var(--s) * 27);
+  margin-top: calc(var(--c) * 27);
   text-align: center;
-  font-size: calc(var(--s) * 16);
-  line-height: calc(var(--s) * 22);
+  font-size: calc(var(--c) * 16);
+  line-height: calc(var(--c) * 22);
   color: #35425f;
 }
 
@@ -298,8 +300,8 @@
   width: 100%;
   align-items: center;
   text-align: left;
-  border-radius: calc(var(--s) * 11);
-  padding: 0 calc(var(--s) * 22) 0 calc(var(--s) * 26);
+  border-radius: calc(var(--c) * 14);
+  padding: 0 calc(var(--c) * 22) 0 calc(var(--c) * 26);
   transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s;
 }
 .role:disabled {
@@ -312,51 +314,51 @@
 .role:focus-visible,
 .langBtn:focus-visible,
 .themeBtn:focus-visible {
-  outline: calc(var(--s) * 3) solid rgba(80, 150, 255, 0.55);
+  outline: calc(var(--c) * 3) solid rgba(80, 150, 255, 0.55);
   outline-offset: 2px;
 }
 .student {
-  margin-top: calc(var(--s) * 15);
-  height: calc(var(--s) * 60);
+  margin-top: calc(var(--c) * 15);
+  height: calc(var(--c) * 58);
   color: #fff;
   background: linear-gradient(105deg, #1a6df5 0%, #0c55dd 48%, #0a46bd 100%);
   box-shadow:
-    0 calc(var(--s) * 8) calc(var(--s) * 18) rgba(15, 80, 210, 0.32),
+    0 calc(var(--c) * 8) calc(var(--c) * 20) rgba(15, 80, 210, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .student:not(:disabled):hover {
   box-shadow:
-    0 calc(var(--s) * 11) calc(var(--s) * 24) rgba(15, 80, 210, 0.42),
+    0 calc(var(--c) * 11) calc(var(--c) * 24) rgba(15, 80, 210, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .employee {
-  margin-top: calc(var(--s) * 17);
-  height: calc(var(--s) * 61);
+  margin-top: calc(var(--c) * 14);
+  height: calc(var(--c) * 58);
   color: #14398f;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 248, 255, 0.9));
-  border: max(1px, calc(var(--s) * 1.3)) solid #1f5cd6;
+  border: 1px solid rgba(31, 92, 214, 0.4);
 }
 .employee:not(:disabled):hover {
   background: #fff;
-  box-shadow: 0 calc(var(--s) * 8) calc(var(--s) * 18) rgba(20, 80, 200, 0.16);
+  box-shadow: 0 calc(var(--c) * 8) calc(var(--c) * 18) rgba(20, 80, 200, 0.16);
 }
 .roleIcon {
   flex: none;
-  width: calc(var(--s) * 37);
-  height: calc(var(--s) * 31);
+  width: calc(var(--c) * 37);
+  height: calc(var(--c) * 31);
 }
 .employee .roleIcon {
   color: #0e50c6;
 }
 .roleLine {
   flex: none;
-  width: max(1px, calc(var(--s) * 1.2));
-  height: calc(var(--s) * 32);
-  margin: 0 calc(var(--s) * 17) 0 calc(var(--s) * 24);
-  background: rgba(255, 255, 255, 0.6);
+  width: max(1px, calc(var(--c) * 1.2));
+  height: calc(var(--c) * 32);
+  margin: 0 calc(var(--c) * 17) 0 calc(var(--c) * 24);
+  background: rgba(255, 255, 255, 0.42);
 }
 .employee .roleLine {
-  background: rgba(20, 70, 180, 0.65);
+  background: rgba(20, 70, 180, 0.28);
 }
 .roleText {
   flex: 1;
@@ -364,16 +366,16 @@
 }
 .roleTitle {
   display: block;
-  font-size: calc(var(--s) * 16.4);
-  line-height: calc(var(--s) * 20);
+  font-size: calc(var(--c) * 16.4);
+  line-height: calc(var(--c) * 20);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .roleHint {
   display: block;
-  margin-top: calc(var(--s) * 1);
-  font-size: calc(var(--s) * 13);
-  line-height: calc(var(--s) * 16);
+  margin-top: calc(var(--c) * 1);
+  font-size: calc(var(--c) * 13);
+  line-height: calc(var(--c) * 16);
   opacity: 0.94;
 }
 .employee .roleHint {
@@ -382,20 +384,20 @@
 }
 .chevron {
   flex: none;
-  width: calc(var(--s) * 20);
-  height: calc(var(--s) * 20);
+  width: calc(var(--c) * 20);
+  height: calc(var(--c) * 20);
   stroke-width: 2.8;
   transition: transform 0.2s;
 }
 .role:hover .chevron {
-  transform: translateX(calc(var(--s) * 2));
+  transform: translateX(calc(var(--c) * 2));
 }
 
 .notice {
-  margin-top: calc(var(--s) * 14);
-  border-radius: calc(var(--s) * 9);
-  padding: calc(var(--s) * 8) calc(var(--s) * 12);
-  font-size: calc(var(--s) * 13);
+  margin-top: calc(var(--c) * 14);
+  border-radius: calc(var(--c) * 9);
+  padding: calc(var(--c) * 8) calc(var(--c) * 12);
+  font-size: calc(var(--c) * 13);
   line-height: 1.45;
 }
 .noticeIdle {
@@ -444,6 +446,7 @@
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .root {
     --s: min(1.15px, calc((100vw - 28px) / 406));
+    --c: var(--s); /* telefonda yozuvlar maydalashib ketmasin */
   }
   .slogan,
   .dotsTop,
@@ -567,13 +570,13 @@
 }
 :global(.dark) .langBtn,
 :global(.dark) .themeBtn {
-  background: rgba(150, 185, 255, 0.18);
+  background: rgba(27, 52, 122, 0.9);
   color: #e6eeff;
 }
 :global(.dark) .card {
   background: linear-gradient(180deg, rgba(15, 29, 68, 0.82) 0%, rgba(11, 22, 54, 0.9) 100%);
   border-color: rgba(140, 175, 255, 0.18);
-  box-shadow: 0 calc(var(--s) * 16) calc(var(--s) * 44) rgba(0, 0, 0, 0.4);
+  box-shadow: 0 calc(var(--c) * 16) calc(var(--c) * 44) rgba(0, 0, 0, 0.4);
 }
 :global(.dark) .halo::before {
   background: radial-gradient(circle closest-side, rgba(130, 175, 255, 0) 62%, rgba(130, 175, 255, 0.12) 98%, rgba(170, 200, 255, 0.4) 98.4%);
@@ -591,7 +594,7 @@
 :global(.dark) .employee {
   color: #e8f0ff;
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(110, 160, 255, 0.65);
+  border-color: rgba(110, 160, 255, 0.38);
 }
 :global(.dark) .employee:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.1);

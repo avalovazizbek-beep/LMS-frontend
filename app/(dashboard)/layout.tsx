@@ -13,6 +13,7 @@ import { IdleLogout } from "@/components/layout/IdleLogout"
 import { VoiceAssist } from "@/components/layout/VoiceAssist"
 import { TeacherAssistant } from "@/components/layout/TeacherAssistant"
 import { CertificateAutoOpen } from "@/components/teaching/TeacherCertificate"
+import { setWinterPaused } from "@/lib/winter"
 import { isZoomReviewPage, isZoomReviewSession, ZOOM_REVIEW_HOME } from "@/lib/zoomReview"
 
 export default function DashboardLayout({
@@ -41,6 +42,12 @@ function DashboardLayoutInner({
   // Meeting sahifasida sidebar/header faqat HAQIQIY qo'ng'iroq (Call bosqichi)
   // paytida yashiriladi — lobby/prejoin bosqichlarida odatdagidek ko'rinadi.
   const isMeetingRoute = pathname === "/meeting" && inCall
+
+  // Qo'ng'iroq paytida qor bezagi to'xtaydi (protsessor video uchun kerak)
+  useEffect(() => {
+    setWinterPaused(isMeetingRoute)
+    return () => setWinterPaused(false)
+  }, [isMeetingRoute])
 
   useEffect(() => {
     const token = localStorage.getItem("lms_token")
