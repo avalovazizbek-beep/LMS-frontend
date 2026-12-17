@@ -1,0 +1,687 @@
+/*
+  Kirish sahifasi — dizayn maketi 1280x720 da chizilgan. Barcha o'lchamlar
+  "maket pikseli" x --s ko'rinishida yoziladi: --s ekran o'lchamiga qarab
+  o'sadi, shuning uchun 1366 lik noutbukda ham, 4K monitorda ham sahifa
+  maketdagi nisbatda chiqadi.
+    --s  — interfeys masshtabi (ekranga sig'adigan)
+    --p  — fon rasmi masshtabi (background-size: cover bilan bir xil)
+*/
+.root {
+  --s: min(calc(100vw / 1280), calc(100vh / 720));
+  --p: max(calc(100vw / 1280), calc(100vh / 720));
+  --ink: #15388f;
+  --muted: #3d4b68;
+  --line: rgba(50, 100, 190, 0.32);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #cfe2fb 0%, #dfeafc 55%, #c9ddf9 100%);
+  color: var(--ink);
+  font-family: var(--font-login), var(--font-poppins), sans-serif;
+}
+
+/* ── Fon ─────────────────────────────────────────────────────────── */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bg {
+  position: absolute;
+  inset: 0;
+  background: url("/login/bg-1920.webp") center bottom / cover no-repeat;
+}
+@media (min-width: 1500px), (min-width: 1024px) and (min-resolution: 1.4dppx) {
+  .bg {
+    background-image: url("/login/bg-3840.webp");
+  }
+}
+.gate {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--p) * 104);
+  /* past ekranlarda yuqori qator (institut nomi) ostiga kirib ketmasin */
+  height: min(calc(var(--p) * 470), calc(100vh - var(--p) * 104 - var(--s) * 92));
+  width: auto;
+  max-width: none;
+}
+.swoosh {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--s) * 300);
+  height: calc(var(--s) * 100);
+}
+.dotsTop,
+.dotsBottom {
+  position: absolute;
+  color: #3f8ef6;
+  opacity: 0.85;
+}
+.dotsTop {
+  right: calc(var(--s) * 20);
+  top: calc(var(--s) * 143);
+  width: calc(var(--s) * 58);
+}
+.dotsBottom {
+  left: calc(var(--s) * 30);
+  bottom: calc(var(--p) * 42);
+  width: calc(var(--s) * 72);
+}
+
+/* ── Yuqori qator ────────────────────────────────────────────────── */
+.header {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 auto 0;
+  height: calc(var(--s) * 110);
+}
+.brand {
+  position: absolute;
+  left: calc(100vw * 180 / 1280);
+  top: calc(var(--s) * 17);
+  display: flex;
+  align-items: center;
+}
+.brandLogo {
+  width: calc(var(--s) * 92);
+  height: calc(var(--s) * 92);
+  filter: drop-shadow(0 calc(var(--s) * 4) calc(var(--s) * 10) rgba(15, 70, 190, 0.28));
+}
+.brandLine {
+  width: max(1px, calc(var(--s) * 1.5));
+  height: calc(var(--s) * 60);
+  margin: 0 calc(var(--s) * 19) 0 calc(var(--s) * 21);
+  background: rgba(22, 60, 150, 0.75);
+}
+.brandName {
+  white-space: pre-line;
+  text-transform: uppercase;
+  font-size: calc(var(--s) * 15.6);
+  line-height: calc(var(--s) * 22.5);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: #17398f;
+}
+
+.slogan {
+  position: absolute;
+  right: calc(100vw * 20 / 1280 + var(--s) * 122);
+  top: calc(var(--s) * 42);
+  transform: rotate(-6.5deg);
+  transform-origin: 100% 50%;
+  color: #1a419f;
+}
+.sloganText {
+  font-family: var(--font-slogan-latin), cursive;
+  font-size: calc(var(--s) * 24);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.sloganCyr {
+  font-family: var(--font-slogan-cyr), cursive;
+  font-size: calc(var(--s) * 25.5);
+}
+.sloganLine {
+  display: block;
+  width: calc(var(--s) * 150);
+  height: calc(var(--s) * 18);
+  margin: calc(var(--s) * 1) 0 0 auto;
+}
+
+.tools {
+  position: absolute;
+  right: calc(100vw * 20 / 1280);
+  top: calc(var(--s) * 28);
+  display: flex;
+  gap: calc(var(--s) * 8);
+}
+.langBtn,
+.themeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--s) * 32);
+  border-radius: calc(var(--s) * 9);
+  background: rgba(255, 255, 255, 0.95);
+  color: #1b4bb5;
+  box-shadow: 0 calc(var(--s) * 3) calc(var(--s) * 10) rgba(40, 90, 180, 0.12);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.langBtn {
+  gap: calc(var(--s) * 5);
+  padding: 0 calc(var(--s) * 8);
+  font-size: calc(var(--s) * 13.5);
+  font-weight: 600;
+  font-family: inherit;
+}
+.langBtn svg {
+  width: calc(var(--s) * 16);
+  height: calc(var(--s) * 16);
+}
+.langBtn svg:last-child {
+  width: calc(var(--s) * 12);
+  height: calc(var(--s) * 12);
+  stroke-width: 3.2;
+}
+.themeBtn {
+  width: calc(var(--s) * 32);
+}
+.themeBtn svg {
+  width: calc(var(--s) * 17);
+  height: calc(var(--s) * 17);
+  fill: currentColor;
+}
+.langBtn:hover,
+.themeBtn:hover {
+  background: #fff;
+  box-shadow: 0 calc(var(--s) * 4) calc(var(--s) * 14) rgba(40, 90, 180, 0.2);
+}
+
+/* ── Karta ───────────────────────────────────────────────────────── */
+.main {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: calc(var(--s) * 76);
+}
+.cardWrap {
+  position: relative;
+  width: calc(var(--s) * 406);
+  padding-top: calc(var(--s) * 88);
+}
+.card {
+  position: relative;
+  border-radius: calc(var(--s) * 17);
+  padding: calc(var(--s) * 53) calc(var(--s) * 20) calc(var(--s) * 20);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 calc(var(--s) * 12) calc(var(--s) * 40) rgba(40, 95, 190, 0.18),
+    0 calc(var(--s) * 2) calc(var(--s) * 8) rgba(40, 95, 190, 0.08);
+  backdrop-filter: blur(calc(var(--s) * 12)) saturate(1.15);
+  -webkit-backdrop-filter: blur(calc(var(--s) * 12)) saturate(1.15);
+}
+.halo {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: calc(var(--s) * 168);
+  height: calc(var(--s) * 168);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* tashqi halqa: pastki qismi sarlavha ustidan o'tmasin */
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.28) 98%, rgba(255, 255, 255, 0.85) 98.4%);
+  mask-image: linear-gradient(to bottom, #000 56%, transparent 76%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 76%);
+}
+.haloInner {
+  position: relative;
+  width: calc(var(--s) * 112);
+  height: calc(var(--s) * 112);
+  border-radius: 50%;
+  border: max(1px, calc(var(--s) * 1.5)) solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(180deg, rgba(216, 232, 254, 0.75), rgba(240, 246, 255, 0.85));
+  box-shadow: 0 calc(var(--s) * 6) calc(var(--s) * 20) rgba(50, 115, 220, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.haloLogo {
+  width: calc(var(--s) * 106);
+  height: calc(var(--s) * 106);
+  max-width: none;
+  filter: drop-shadow(0 calc(var(--s) * 4) calc(var(--s) * 10) rgba(15, 70, 190, 0.3));
+}
+
+.title {
+  position: relative;
+  text-align: center;
+  font-size: calc(var(--s) * 27.5);
+  line-height: calc(var(--s) * 33);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #16388f;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--s) * 13);
+  padding: 0 calc(var(--s) * 12);
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.divider::before {
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+.divider::after {
+  mask-image: linear-gradient(to left, transparent, #000 30%);
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 30%);
+}
+.subtitle {
+  margin-top: calc(var(--s) * 8);
+  font-size: calc(var(--s) * 16);
+  line-height: calc(var(--s) * 20);
+  color: var(--muted);
+}
+.question {
+  margin-top: calc(var(--s) * 27);
+  text-align: center;
+  font-size: calc(var(--s) * 16);
+  line-height: calc(var(--s) * 22);
+  color: #35425f;
+}
+
+.role {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  border-radius: calc(var(--s) * 11);
+  padding: 0 calc(var(--s) * 22) 0 calc(var(--s) * 26);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s;
+}
+.role:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+.role:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.role:focus-visible,
+.demoLink:focus-visible,
+.langBtn:focus-visible,
+.themeBtn:focus-visible {
+  outline: calc(var(--s) * 3) solid rgba(80, 150, 255, 0.55);
+  outline-offset: 2px;
+}
+.student {
+  margin-top: calc(var(--s) * 15);
+  height: calc(var(--s) * 60);
+  color: #fff;
+  background: linear-gradient(105deg, #1a6df5 0%, #0c55dd 48%, #0a46bd 100%);
+  box-shadow:
+    0 calc(var(--s) * 8) calc(var(--s) * 18) rgba(15, 80, 210, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.student:not(:disabled):hover {
+  box-shadow:
+    0 calc(var(--s) * 11) calc(var(--s) * 24) rgba(15, 80, 210, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.employee {
+  margin-top: calc(var(--s) * 17);
+  height: calc(var(--s) * 61);
+  color: #14398f;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 248, 255, 0.9));
+  border: max(1px, calc(var(--s) * 1.3)) solid #1f5cd6;
+}
+.employee:not(:disabled):hover {
+  background: #fff;
+  box-shadow: 0 calc(var(--s) * 8) calc(var(--s) * 18) rgba(20, 80, 200, 0.16);
+}
+.roleIcon {
+  flex: none;
+  width: calc(var(--s) * 37);
+  height: calc(var(--s) * 31);
+}
+.employee .roleIcon {
+  color: #0e50c6;
+}
+.roleLine {
+  flex: none;
+  width: max(1px, calc(var(--s) * 1.2));
+  height: calc(var(--s) * 32);
+  margin: 0 calc(var(--s) * 17) 0 calc(var(--s) * 24);
+  background: rgba(255, 255, 255, 0.6);
+}
+.employee .roleLine {
+  background: rgba(20, 70, 180, 0.65);
+}
+.roleText {
+  flex: 1;
+  min-width: 0;
+}
+.roleTitle {
+  display: block;
+  font-size: calc(var(--s) * 16.4);
+  line-height: calc(var(--s) * 20);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.roleHint {
+  display: block;
+  margin-top: calc(var(--s) * 1);
+  font-size: calc(var(--s) * 13);
+  line-height: calc(var(--s) * 16);
+  opacity: 0.94;
+}
+.employee .roleHint {
+  color: #3f4d6b;
+  opacity: 1;
+}
+.chevron {
+  flex: none;
+  width: calc(var(--s) * 20);
+  height: calc(var(--s) * 20);
+  stroke-width: 2.8;
+  transition: transform 0.2s;
+}
+.role:hover .chevron {
+  transform: translateX(calc(var(--s) * 2));
+}
+
+.demoRow {
+  margin-top: calc(var(--s) * 24);
+}
+.demoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--s) * 9);
+  font-size: calc(var(--s) * 15.5);
+  line-height: calc(var(--s) * 20);
+  font-weight: 500;
+  color: #0f5bdb;
+}
+.demoLink span {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: from-font;
+}
+.demoLink:hover {
+  color: #0a48b5;
+}
+.demoIcon {
+  width: calc(var(--s) * 19);
+  height: calc(var(--s) * 19);
+  color: #0f66ee;
+}
+
+.notice {
+  margin-top: calc(var(--s) * 14);
+  border-radius: calc(var(--s) * 9);
+  padding: calc(var(--s) * 8) calc(var(--s) * 12);
+  font-size: calc(var(--s) * 13);
+  line-height: 1.45;
+}
+.noticeIdle {
+  border: 1px solid #eab308;
+  background: rgba(234, 179, 8, 0.12);
+  color: #8a5a05;
+}
+.noticeError {
+  border: 1px solid #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.demoForm {
+  margin-top: calc(var(--s) * 20);
+  padding-top: calc(var(--s) * 16);
+  border-top: 1px solid rgba(50, 100, 190, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s) * 9);
+}
+.input {
+  height: calc(var(--s) * 40);
+  border-radius: calc(var(--s) * 9);
+  border: 1px solid #bcd0ee;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0 calc(var(--s) * 13);
+  font-size: calc(var(--s) * 14);
+  color: #14306f;
+  outline: none;
+}
+.input::placeholder {
+  color: #8ba0c2;
+}
+.input:focus {
+  border-color: #1f6cf0;
+  box-shadow: 0 0 0 calc(var(--s) * 3) rgba(31, 108, 240, 0.16);
+}
+.demoSubmit {
+  height: calc(var(--s) * 41);
+  border-radius: calc(var(--s) * 9);
+  background: linear-gradient(105deg, #1a6df5, #0a46bd);
+  color: #fff;
+  font-size: calc(var(--s) * 14);
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.demoSubmit:disabled {
+  opacity: 0.55;
+}
+
+/* ── Pastki qator ────────────────────────────────────────────────── */
+.footer {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--p) * 35 - var(--s) * 11);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--s) * 24);
+  color: #fff;
+}
+.footerLine {
+  width: calc(var(--s) * 184);
+  height: 1px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55));
+}
+.footerLine:last-child {
+  transform: scaleX(-1);
+}
+.footerText {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--s) * 13);
+  font-size: calc(var(--s) * 17.2);
+  line-height: calc(var(--s) * 22);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── Telefon va tik (portret) ekranlar ───────────────────────────── */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .root {
+    --s: min(1.15px, calc((100vw - 28px) / 406));
+  }
+  .slogan,
+  .dotsTop,
+  .dotsBottom {
+    display: none;
+  }
+  /* telefonda darvoza surati tepada, karta orqasidan ko'rinib turadi */
+  .gate {
+    top: calc(var(--s) * 58);
+    bottom: auto;
+    width: 112vw;
+    height: auto;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+  }
+  .swoosh {
+    width: calc(var(--s) * 210);
+    height: calc(var(--s) * 74);
+  }
+  .header {
+    position: relative;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px 0;
+  }
+  .brand,
+  .tools {
+    position: static;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .brandLogo {
+    width: calc(var(--s) * 62);
+    height: calc(var(--s) * 62);
+    flex: none;
+  }
+  .brandLine {
+    flex: none;
+    height: calc(var(--s) * 38);
+    margin: 0 calc(var(--s) * 10) 0 calc(var(--s) * 8);
+  }
+  .brandName {
+    font-size: calc(var(--s) * 11.2);
+    line-height: 1.35;
+  }
+  .tools {
+    flex: none;
+    gap: 6px;
+  }
+  .langBtn,
+  .themeBtn {
+    height: calc(var(--s) * 36);
+  }
+  .themeBtn {
+    width: calc(var(--s) * 36);
+  }
+  .root {
+    display: flex;
+    flex-direction: column;
+  }
+  .main {
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--s) * 10) 14px calc(var(--s) * 22);
+  }
+  .footer {
+    position: relative;
+    bottom: auto;
+    padding: 0 14px calc(var(--s) * 16);
+  }
+  .footerLine {
+    display: none;
+  }
+  .footerText {
+    font-size: calc(var(--s) * 14);
+    gap: calc(var(--s) * 8);
+  }
+}
+
+/* ── Tun rejimi ──────────────────────────────────────────────────── */
+:global(.dark) .root {
+  --ink: #e6eeff;
+  --muted: #b6c4e2;
+  --line: rgba(150, 185, 255, 0.3);
+  background: #0a1634;
+}
+/* butun sahna ustiga to'q ko'k "tungi" qatlam (multiply) */
+:global(.dark) .scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #14275f 0%, #1c3a82 60%, #2b50a8 100%);
+  mix-blend-mode: multiply;
+}
+:global(.dark) .swoosh,
+:global(.dark) .dotsTop,
+:global(.dark) .dotsBottom {
+  z-index: 1;
+}
+:global(.dark) .swoosh {
+  opacity: 0.6;
+}
+/* logodagi to'q yozuvlar qorong'ida ham o'qilsin */
+:global(.dark) .brandLogo {
+  background: radial-gradient(circle at 50% 47.5%, #e6f0ff 0 41%, transparent 42%);
+}
+:global(.dark) .dotsTop,
+:global(.dark) .dotsBottom {
+  opacity: 0.45;
+}
+:global(.dark) .brandName,
+:global(.dark) .slogan {
+  color: #d7e5ff;
+}
+:global(.dark) .brandLine {
+  background: rgba(215, 229, 255, 0.5);
+}
+:global(.dark) .langBtn,
+:global(.dark) .themeBtn {
+  background: rgba(150, 185, 255, 0.18);
+  color: #e6eeff;
+}
+:global(.dark) .card {
+  background: linear-gradient(180deg, rgba(15, 29, 68, 0.82) 0%, rgba(11, 22, 54, 0.9) 100%);
+  border-color: rgba(140, 175, 255, 0.18);
+  box-shadow: 0 calc(var(--s) * 16) calc(var(--s) * 44) rgba(0, 0, 0, 0.4);
+}
+:global(.dark) .halo::before {
+  background: radial-gradient(circle closest-side, rgba(130, 175, 255, 0) 62%, rgba(130, 175, 255, 0.12) 98%, rgba(170, 200, 255, 0.4) 98.4%);
+}
+:global(.dark) .haloInner {
+  background: linear-gradient(180deg, #dbe8fd, #f1f6ff);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+:global(.dark) .title {
+  color: #ffffff;
+}
+:global(.dark) .question {
+  color: #ccd8f0;
+}
+:global(.dark) .employee {
+  color: #e8f0ff;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(110, 160, 255, 0.65);
+}
+:global(.dark) .employee:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+:global(.dark) .employee .roleIcon {
+  color: #7db0ff;
+}
+:global(.dark) .employee .roleLine {
+  background: rgba(125, 176, 255, 0.5);
+}
+:global(.dark) .employee .roleHint {
+  color: #b9c8e6;
+}
+:global(.dark) .demoLink,
+:global(.dark) .demoIcon {
+  color: #7fb2ff;
+}
+:global(.dark) .noticeIdle {
+  color: #fde68a;
+}
+:global(.dark) .noticeError {
+  color: #fca5a5;
+}
+:global(.dark) .input {
+  border-color: rgba(140, 175, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eaf1ff;
+}

@@ -3027,7 +3027,7 @@ export const dictionary: Record<string, DictEntry> = {
   // ── Login sahifasi ───────────────────────────────────────────────────
   "login.title":            { uz: "Masofaviy Ta'lim",                  ru: "Дистанционное обучение",                 en: "Distance Learning",                    kaa: "Qashıqtan oqıtıw" },
   "login.subtitle":         { uz: "HEMIS orqali kirish",               ru: "Вход через HEMIS",                       en: "Sign in with HEMIS",                   kaa: "HEMIS arqalı kiriw" },
-  "login.institute":        { uz: "Samarqand iqtisodiyot va servis instituti", ru: "Самаркандский институт экономики и сервиса", en: "Samarkand Institute of Economics and Service", kaa: "Samarqand ekonomika hám servis institutı" },
+  "login.institute":        { uz: "Samarqand iqtisodiyot\nva servis instituti", ru: "Самаркандский институт\nэкономики и сервиса", en: "Samarkand Institute\nof Economics and Service", kaa: "Samarqand ekonomika\nhám servis institutı" },
   "login.slogan":           { uz: "Bilim – kelajak kalitidir!",        ru: "Знание – ключ к будущему!",              en: "Knowledge is the key to the future!",  kaa: "Bilim – keleshek gilti!" },
   "login.studentTitle":     { uz: "Talaba sifatida kirish",            ru: "Войти как студент",                      en: "Sign in as a student",                 kaa: "Student retinde kiriw" },
   "login.studentHint":      { uz: "HEMIS talaba kabineti",             ru: "Кабинет студента HEMIS",                 en: "HEMIS student account",                kaa: "HEMIS student kabineti" },

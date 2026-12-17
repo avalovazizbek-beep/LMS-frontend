@@ -1,139 +1,81 @@
-// Kirish sahifasining bezak qismlari (faqat SVG, hech qanday tashqi rasm
-// yuklanmaydi): yuqori-chap ko'k burchak, pastki to'lqinlar, nuqtali to'r va
-// o'ng tomondagi bitiruv shapkasi + kitoblar.
+// Kirish sahifasining kichik vektor qismlari. Katta fon (to'lqinlar, shapka,
+// daraxtlar) va darvoza surati — public/login/ dagi rasmlar.
 
-export function TopCornerSwoosh({ className }: { className?: string }) {
+/** Yuqori-chap burchakdagi ko'k yoy */
+export function CornerSwoosh({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 320 130" preserveAspectRatio="none" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" className={className}>
       <defs>
-        <linearGradient id="lg-corner-a" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d4ed8" />
-          <stop offset="1" stopColor="#3b82f6" />
+        <linearGradient id="lg-corner-dark" x1="0" y1="0.2" x2="1" y2="0">
+          <stop offset="0" stopColor="#0a45c0" />
+          <stop offset="1" stopColor="#1c66ea" />
+        </linearGradient>
+        <linearGradient id="lg-corner-light" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#2f7df0" />
+          <stop offset="0.6" stopColor="#3f8ff8" />
+          <stop offset="1" stopColor="#86bdfd" />
+        </linearGradient>
+        <linearGradient id="lg-corner-pale" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#a8cdfb" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#c9e0fd" stopOpacity="0.25" />
         </linearGradient>
       </defs>
-      <path d="M0 0 H320 C 240 8 165 38 105 78 C 66 104 30 122 0 130 Z" fill="#93c5fd" opacity="0.55" />
-      <path d="M0 0 H250 C 185 10 130 34 82 66 C 52 86 24 100 0 106 Z" fill="url(#lg-corner-a)" />
+      <path d="M0 0 H298 C 262 26 205 62 130 84 C 82 97 34 99 0 97 Z" fill="url(#lg-corner-pale)" />
+      <path d="M0 0 H220 C 190 22 152 44 110 64 C 72 82 35 92 0 95 Z" fill="url(#lg-corner-light)" />
+      <path d="M0 0 H152 C 128 22 100 44 68 60 C 44 72 20 79 0 82 Z" fill="url(#lg-corner-dark)" />
     </svg>
   )
 }
 
-/** Fon bo'ylab o'tuvchi och oq yoylar */
-export function BackgroundArcs({ className }: { className?: string }) {
+export function DotGrid({ cols, rows, className }: { cols: number; rows: number; className?: string }) {
+  const gx = 17.5, gy = 17, r = 3
+  const w = (cols - 1) * gx + r * 2
+  const h = (rows - 1) * gy + r * 2
   return (
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" className={className}>
-      <path d="M380 0 C 620 170 980 140 1440 40" fill="none" stroke="white" strokeWidth="70" opacity="0.18" />
-      <path d="M900 900 C 1000 560 1180 330 1440 250" fill="none" stroke="white" strokeWidth="90" opacity="0.16" />
-      <path d="M1040 900 C 1110 620 1250 440 1440 380" fill="none" stroke="white" strokeWidth="2" opacity="0.6" />
-    </svg>
-  )
-}
-
-/** Pastki ko'k to'lqinlar — eng pastki to'q qatlam footer matni ostida turadi */
-export function BottomWaves({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id="lg-wave-band" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#1e40af" />
-          <stop offset="0.6" stopColor="#1d4ed8" />
-          <stop offset="1" stopColor="#2563eb" />
-        </linearGradient>
-        <linearGradient id="lg-wave-mid" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#93c5fd" />
-          <stop offset="1" stopColor="#3b82f6" />
-        </linearGradient>
-      </defs>
-      <path d="M0 150 C 380 120 760 170 1080 112 C 1250 82 1360 42 1440 12 L1440 240 L0 240 Z" fill="url(#lg-wave-mid)" opacity="0.45" />
-      <path d="M0 176 C 400 160 800 196 1100 150 C 1265 125 1372 86 1440 60 L1440 240 L0 240 Z" fill="url(#lg-wave-band)" />
-      <path d="M0 162 C 400 140 790 182 1092 134 C 1258 108 1368 70 1440 40" fill="none" stroke="white" strokeWidth="2.5" opacity="0.75" />
-    </svg>
-  )
-}
-
-export function DotGrid({ className, cols = 4, rows = 3 }: { className?: string; cols?: number; rows?: number }) {
-  const gap = 15
-  return (
-    <svg width={cols * gap} height={rows * gap} viewBox={`0 0 ${cols * gap} ${rows * gap}`} aria-hidden="true" className={className}>
+    <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className={className}>
       {Array.from({ length: rows * cols }, (_, i) => (
-        <circle key={i} cx={(i % cols) * gap + gap / 2} cy={Math.floor(i / cols) * gap + gap / 2} r="2.6" fill="currentColor" />
+        <circle key={i} cx={r + (i % cols) * gx} cy={r + Math.floor(i / cols) * gy} r={r} fill="currentColor" />
       ))}
     </svg>
   )
 }
 
-/** Shiorning ostidagi qo'lda chizilgandek chiziq */
+/** Shior ostidagi qo'lda tortilgandek chiziq */
 export function SloganUnderline({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 220 20" aria-hidden="true" className={className}>
-      <path d="M4 15 C 60 4 140 2 216 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    <svg viewBox="0 0 150 18" aria-hidden="true" className={className}>
+      <path d="M2 16 C 32 5 76 0 112 2 C 128 3 140 6 148 9 C 138 6.5 126 5 112 4.6 C 76 3.5 34 8 2 16 Z" fill="currentColor" />
     </svg>
   )
 }
 
-/** Ikki kitob ustidagi bitiruv shapkasi (oltin popukli) */
-export function GradCapBooks({ className }: { className?: string }) {
+export function MortarboardIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 440 330" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id="lg-cap-top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#34509f" />
-          <stop offset="0.55" stopColor="#1f3477" />
-          <stop offset="1" stopColor="#111f4f" />
-        </linearGradient>
-        <linearGradient id="lg-cap-skull" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0f1c49" />
-          <stop offset="0.5" stopColor="#22377a" />
-          <stop offset="1" stopColor="#0e1a44" />
-        </linearGradient>
-        <linearGradient id="lg-book" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3b82f6" />
-          <stop offset="1" stopColor="#1d4ed8" />
-        </linearGradient>
-        <linearGradient id="lg-pages" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#e2e8f0" />
-        </linearGradient>
-        <linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fde68a" />
-          <stop offset="0.5" stopColor="#f59e0b" />
-          <stop offset="1" stopColor="#b45309" />
-        </linearGradient>
-        <radialGradient id="lg-shadow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#1e3a8a" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#1e3a8a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
+    <svg viewBox="0 0 38 30" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M19 1 L37 9.2 L19 17.4 L1 9.2 Z" />
+      <path d="M8.5 14.6 V21.2 C 11.4 24.6 15 26.2 19 26.2 C 23 26.2 26.6 24.6 29.5 21.2 V14.6 L19 19.4 Z" />
+      <path d="M33.6 10.8 L35 10.2 V20.2 C 35.8 20.6 36.2 21.3 36.2 22 L35.6 26.4 H33 L32.4 22 C 32.4 21.3 32.8 20.6 33.6 20.2 Z" />
+    </svg>
+  )
+}
 
-      <ellipse cx="220" cy="312" rx="210" ry="16" fill="url(#lg-shadow)" />
+export function BriefcaseIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 32" aria-hidden="true" className={className}>
+      <path d="M12.5 7 V4.6 C 12.5 3 13.7 1.8 15.3 1.8 H20.7 C 22.3 1.8 23.5 3 23.5 4.6 V7" fill="none" stroke="currentColor" strokeWidth="2.8" />
+      <path d="M4 6.6 H32 C 33.9 6.6 35.2 7.9 35.2 9.8 V16 C 30 18.6 24.2 20 18 20 C 11.8 20 6 18.6 0.8 16 V9.8 C 0.8 7.9 2.1 6.6 4 6.6 Z" fill="currentColor" />
+      <path d="M0.8 18.6 C 6 21 11.8 22.2 18 22.2 C 24.2 22.2 30 21 35.2 18.6 V27.4 C 35.2 29.3 33.9 30.6 32 30.6 H4 C 2.1 30.6 0.8 29.3 0.8 27.4 Z" fill="currentColor" />
+      <rect x="15.6" y="17.2" width="4.8" height="5.4" rx="1.3" fill="#ffffff" />
+    </svg>
+  )
+}
 
-      {/* Pastki kitob */}
-      <rect x="20" y="252" width="390" height="52" rx="10" fill="url(#lg-book)" />
-      <rect x="20" y="259" width="360" height="38" rx="4" fill="url(#lg-pages)" />
-      <path d="M24 268 H378 M24 277 H378 M24 286 H378" stroke="#cbd5e1" strokeWidth="1.2" />
-      <rect x="378" y="252" width="32" height="52" rx="10" fill="#1e40af" />
-      <rect x="20" y="252" width="390" height="7" rx="3.5" fill="#60a5fa" opacity="0.6" />
-
-      {/* Ustki kitob */}
-      <rect x="44" y="204" width="350" height="50" rx="10" fill="url(#lg-book)" />
-      <rect x="44" y="211" width="322" height="36" rx="4" fill="url(#lg-pages)" />
-      <path d="M48 220 H364 M48 229 H364 M48 238 H364" stroke="#cbd5e1" strokeWidth="1.2" />
-      <rect x="364" y="204" width="30" height="50" rx="10" fill="#1e40af" />
-      <rect x="44" y="204" width="350" height="7" rx="3.5" fill="#60a5fa" opacity="0.6" />
-
-      {/* Shapka tagi */}
-      <path d="M140 132 L140 188 C 175 216 285 216 320 188 L320 132 Z" fill="url(#lg-cap-skull)" />
-      {/* Taxta: qalinligi va ustki yuzasi */}
-      <path d="M40 120 L232 158 L424 112 L424 120 L232 168 L40 128 Z" fill="#0b1640" />
-      <path d="M40 120 L236 70 L424 112 L232 158 Z" fill="url(#lg-cap-top)" />
-      <path d="M70 118 L236 78 L300 92" fill="none" stroke="white" strokeWidth="2" opacity="0.18" />
-
-      {/* Popuk: tugma -> burchak -> osilib turgan oltin popuk */}
-      <path d="M234 114 C 300 112 360 112 412 116" fill="none" stroke="url(#lg-gold)" strokeWidth="4" strokeLinecap="round" />
-      <path d="M412 116 C 416 150 414 180 412 214" fill="none" stroke="url(#lg-gold)" strokeWidth="4" strokeLinecap="round" />
-      <ellipse cx="234" cy="114" rx="11" ry="6" fill="url(#lg-gold)" />
-      <rect x="404" y="208" width="16" height="14" rx="4" fill="url(#lg-gold)" />
-      <path d="M404 220 L398 290 Q412 298 426 290 L420 220 Z" fill="url(#lg-gold)" />
-      <path d="M406 226 L403 288 M410 226 L409 291 M414 226 L415 291 M418 226 L421 288" stroke="#92400e" strokeWidth="1" opacity="0.45" />
+export function InfoBadge({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={className}>
+      <circle cx="10" cy="10" r="10" fill="currentColor" />
+      <circle cx="10" cy="5.6" r="1.35" fill="#ffffff" />
+      <path d="M10 8.8 V14.6" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" />
     </svg>
   )
 }
