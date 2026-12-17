@@ -197,7 +197,7 @@
 .card {
   position: relative;
   border-radius: calc(var(--s) * 17);
-  padding: calc(var(--s) * 53) calc(var(--s) * 20) calc(var(--s) * 20);
+  padding: calc(var(--s) * 53) calc(var(--s) * 20) calc(var(--s) * 28);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
@@ -310,7 +310,6 @@
   transform: translateY(-1px);
 }
 .role:focus-visible,
-.demoLink:focus-visible,
 .langBtn:focus-visible,
 .themeBtn:focus-visible {
   outline: calc(var(--s) * 3) solid rgba(80, 150, 255, 0.55);
@@ -392,32 +391,6 @@
   transform: translateX(calc(var(--s) * 2));
 }
 
-.demoRow {
-  margin-top: calc(var(--s) * 24);
-}
-.demoLink {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--s) * 9);
-  font-size: calc(var(--s) * 15.5);
-  line-height: calc(var(--s) * 20);
-  font-weight: 500;
-  color: #0f5bdb;
-}
-.demoLink span {
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-  text-decoration-thickness: from-font;
-}
-.demoLink:hover {
-  color: #0a48b5;
-}
-.demoIcon {
-  width: calc(var(--s) * 19);
-  height: calc(var(--s) * 19);
-  color: #0f66ee;
-}
-
 .notice {
   margin-top: calc(var(--s) * 14);
   border-radius: calc(var(--s) * 9);
@@ -434,44 +407,6 @@
   border: 1px solid #ef4444;
   background: rgba(239, 68, 68, 0.1);
   color: #dc2626;
-}
-
-.demoForm {
-  margin-top: calc(var(--s) * 20);
-  padding-top: calc(var(--s) * 16);
-  border-top: 1px solid rgba(50, 100, 190, 0.2);
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--s) * 9);
-}
-.input {
-  height: calc(var(--s) * 40);
-  border-radius: calc(var(--s) * 9);
-  border: 1px solid #bcd0ee;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 0 calc(var(--s) * 13);
-  font-size: calc(var(--s) * 14);
-  color: #14306f;
-  outline: none;
-}
-.input::placeholder {
-  color: #8ba0c2;
-}
-.input:focus {
-  border-color: #1f6cf0;
-  box-shadow: 0 0 0 calc(var(--s) * 3) rgba(31, 108, 240, 0.16);
-}
-.demoSubmit {
-  height: calc(var(--s) * 41);
-  border-radius: calc(var(--s) * 9);
-  background: linear-gradient(105deg, #1a6df5, #0a46bd);
-  color: #fff;
-  font-size: calc(var(--s) * 14);
-  font-weight: 600;
-  transition: opacity 0.2s;
-}
-.demoSubmit:disabled {
-  opacity: 0.55;
 }
 
 /* ── Pastki qator ────────────────────────────────────────────────── */
@@ -670,18 +605,9 @@
 :global(.dark) .employee .roleHint {
   color: #b9c8e6;
 }
-:global(.dark) .demoLink,
-:global(.dark) .demoIcon {
-  color: #7fb2ff;
-}
 :global(.dark) .noticeIdle {
   color: #fde68a;
 }
 :global(.dark) .noticeError {
   color: #fca5a5;
-}
-:global(.dark) .input {
-  border-color: rgba(140, 175, 255, 0.3);
-  background: rgba(255, 255, 255, 0.06);
-  color: #eaf1ff;
 }

@@ -1,15 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { ChevronRight, Globe } from "lucide-react"
-import { hemisApi, zoomApi } from "@/lib/api"
+import { hemisApi } from "@/lib/api"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
-import { ZOOM_REVIEW_HOME } from "@/lib/zoomReview"
-import { AFTER_LOGIN_KEY } from "@/components/public/ZoomAddButton"
-import { BriefcaseIcon, CornerSwoosh, DotGrid, InfoBadge, MortarboardIcon, SloganUnderline } from "./LoginArt"
+import { BriefcaseIcon, CornerSwoosh, DotGrid, MortarboardIcon, SloganUnderline } from "./LoginArt"
 import { loginFontClass } from "./loginFonts"
 import styles from "./login.module.css"
 
@@ -20,8 +17,7 @@ import styles from "./login.module.css"
 // O'lchamlar login.module.css ichida maket pikseli x --s.
 
 export default function LoginPage() {
-  const router = useRouter()
-  const { t, lang, setLang } = useLanguage()
+  const { t, lang } = useLanguage()
   const [oauthLoading, setOauthLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // 30 daqiqa harakatsizlikdan keyin chiqarilgan bo'lsa (IdleLogout)
@@ -29,32 +25,6 @@ export default function LoginPage() {
   useEffect(() => {
     setIdleNotice(new URLSearchParams(window.location.search).get("reason") === "idle")
   }, [])
-
-  // "Demo sign-in" — Zoom Marketplace tekshiruvchilari uchun test hisobi
-  // (backend: services/zoomReview.ts). Matn ataylab inglizcha: uni Zoom
-  // reviewerlari ishlatadi. Boshqa login-parol bu yerda qabul qilinmaydi.
-  const [showDemoForm, setShowDemoForm] = useState(false)
-  const [demoLogin, setDemoLogin] = useState("")
-  const [demoPassword, setDemoPassword] = useState("")
-  const [demoLoading, setDemoLoading] = useState(false)
-
-  const handleDemoLogin = async () => {
-    setDemoLoading(true)
-    setError(null)
-    try {
-      localStorage.removeItem("lms_token")
-      localStorage.removeItem("lms_role")
-      const res = await zoomApi.reviewLogin(demoLogin.trim(), demoPassword)
-      localStorage.setItem("lms_token", res.token)
-      localStorage.setItem("lms_role", res.role)
-      try { sessionStorage.removeItem(AFTER_LOGIN_KEY) } catch { /* storage yopiq */ }
-      setLang("en")
-      router.push(ZOOM_REVIEW_HOME)
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Sign-in failed")
-      setDemoLoading(false)
-    }
-  }
 
   // HEMIS talaba (student.sies.uz) va xodim (hemis.sies.uz) uchun
   // ALOHIDA-ALOHIDA tizimlar — bitta OAuth so'rovi ikkalasini ham
@@ -154,32 +124,6 @@ export default function LoginPage() {
               </span>
               <ChevronRight className={styles.chevron} />
             </button>
-
-            {!showDemoForm ? (
-              <div className={`${styles.divider} ${styles.demoRow}`}>
-                <button type="button" onClick={() => setShowDemoForm(true)} className={styles.demoLink}>
-                  <InfoBadge className={styles.demoIcon} />
-                  <span>Demo sign-in</span>
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => { e.preventDefault(); if (demoLogin && demoPassword && !demoLoading) handleDemoLogin() }}
-                className={styles.demoForm}
-              >
-                <input
-                  type="text" value={demoLogin} onChange={(e) => setDemoLogin(e.target.value)}
-                  placeholder="Username" autoComplete="username" className={styles.input}
-                />
-                <input
-                  type="password" value={demoPassword} onChange={(e) => setDemoPassword(e.target.value)}
-                  placeholder="Password" autoComplete="current-password" className={styles.input}
-                />
-                <button type="submit" disabled={demoLoading || !demoLogin || !demoPassword} className={styles.demoSubmit}>
-                  {demoLoading ? "Signing in..." : "Sign in"}
-                </button>
-              </form>
-            )}
           </section>
         </div>
       </main>

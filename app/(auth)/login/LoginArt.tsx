@@ -69,13 +69,3 @@ export function BriefcaseIcon({ className }: { className?: string }) {
     </svg>
   )
 }
-
-export function InfoBadge({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={className}>
-      <circle cx="10" cy="10" r="10" fill="currentColor" />
-      <circle cx="10" cy="5.6" r="1.35" fill="#ffffff" />
-      <path d="M10 8.8 V14.6" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" />
-    </svg>
-  )
-}

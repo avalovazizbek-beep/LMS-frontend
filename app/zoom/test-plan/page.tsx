@@ -68,8 +68,7 @@ function English() {
         <ul className="list-disc pl-5 space-y-1">
           <li>
             <b>LMS test account</b> — username and password are in the app submission (&quot;Test account&quot; field /
-            review notes). Sign in at <Link href="/zoom/review-login" style={link}>https://lms.sies.uz/zoom/review-login</Link>,
-            or on <Link href="/login" style={link}>https://lms.sies.uz/login</Link> click &quot;Demo sign-in&quot; under the HEMIS buttons.
+            review notes). Sign in at <Link href="/zoom/review-login" style={link}>https://lms.sies.uz/zoom/review-login</Link>.
             Real users sign in through HEMIS, the national university system, which outside reviewers cannot access; this
             separate test teacher account exists only for the review.
           </li>
