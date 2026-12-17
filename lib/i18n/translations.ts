@@ -3026,12 +3026,19 @@ export const dictionary: Record<string, DictEntry> = {
 
   // ── Login sahifasi ───────────────────────────────────────────────────
   "login.title":            { uz: "Masofaviy Ta'lim",                  ru: "Дистанционное обучение",                 en: "Distance Learning",                    kaa: "Qashıqtan oqıtıw" },
-  "login.subtitle":         { uz: "HEMIS orqali kiring",               ru: "Войдите через HEMIS",                    en: "Sign in with HEMIS",                   kaa: "HEMIS arqalı kiriń" },
+  "login.subtitle":         { uz: "HEMIS orqali kirish",               ru: "Вход через HEMIS",                       en: "Sign in with HEMIS",                   kaa: "HEMIS arqalı kiriw" },
+  "login.institute":        { uz: "Samarqand iqtisodiyot va servis instituti", ru: "Самаркандский институт экономики и сервиса", en: "Samarkand Institute of Economics and Service", kaa: "Samarqand ekonomika hám servis institutı" },
+  "login.slogan":           { uz: "Bilim – kelajak kalitidir!",        ru: "Знание – ключ к будущему!",              en: "Knowledge is the key to the future!",  kaa: "Bilim – keleshek gilti!" },
+  "login.studentTitle":     { uz: "Talaba sifatida kirish",            ru: "Войти как студент",                      en: "Sign in as a student",                 kaa: "Student retinde kiriw" },
+  "login.studentHint":      { uz: "HEMIS talaba kabineti",             ru: "Кабинет студента HEMIS",                 en: "HEMIS student account",                kaa: "HEMIS student kabineti" },
+  "login.employeeTitle":    { uz: "Xodim sifatida kirish",             ru: "Войти как сотрудник",                    en: "Sign in as a staff member",            kaa: "Xızmetker retinde kiriw" },
+  "login.employeeHint":     { uz: "HEMIS xodim kabineti",              ru: "Кабинет сотрудника HEMIS",               en: "HEMIS staff account",                  kaa: "HEMIS xızmetker kabineti" },
+  "login.footerEducation":  { uz: "Ta'lim",                            ru: "Образование",                            en: "Education",                            kaa: "Tálim" },
+  "login.footerInnovation": { uz: "Innovatsiya",                       ru: "Инновации",                              en: "Innovation",                           kaa: "Innovaciya" },
+  "login.footerGrowth":     { uz: "Rivojlanish",                       ru: "Развитие",                               en: "Development",                          kaa: "Rawajlanıw" },
   "login.idleNotice":       { uz: "30 daqiqa harakatsizlik sababli xavfsizlik uchun tizimdan chiqdingiz. Iltimos, qayta kiring.", ru: "Вы были автоматически выведены из системы после 30 минут бездействия. Пожалуйста, войдите снова.", en: "You were signed out after 30 minutes of inactivity for security reasons. Please sign in again.", kaa: "30 minut háreketsizlik sebepli qáwipsizlik ushın sistemadan shıqtıńız. Iltimas, qayta kiriń." },
   "login.opening":          { uz: "HEMIS login sahifasi ochilmoqda...", ru: "Открывается страница входа HEMIS...",    en: "Opening the HEMIS sign-in page...",    kaa: "HEMIS kiriw beti ashılmaqta..." },
   "login.chooseRole":       { uz: "Kim sifatida kirmoqchisiz?",        ru: "Как вы хотите войти?",                   en: "How would you like to sign in?",       kaa: "Kim retinde kirmekshisiz?" },
-  "login.asStudent":        { uz: "HEMIS orqali talaba sifatida kirish", ru: "Войти через HEMIS как студент",         en: "Sign in with HEMIS as a student",      kaa: "HEMIS arqalı student retinde kiriw" },
-  "login.asEmployee":       { uz: "HEMIS orqali xodim sifatida kirish", ru: "Войти через HEMIS как сотрудник",       en: "Sign in with HEMIS as a staff member", kaa: "HEMIS arqalı xızmetker retinde kiriw" },
   "login.error":            { uz: "Kirishda xatolik",                  ru: "Ошибка входа",                           en: "Sign-in failed",                       kaa: "Kiriwde qátelik" },
   "login.hemisError":       { uz: "HEMIS orqali kirishda xatolik",     ru: "Ошибка входа через HEMIS",               en: "Failed to sign in with HEMIS",         kaa: "HEMIS arqalı kiriwde qátelik" },
 
