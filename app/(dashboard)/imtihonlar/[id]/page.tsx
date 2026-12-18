@@ -17,6 +17,14 @@ import { FacePracticeNotice, FacePracticePassed, useFacePractice } from "@/compo
 
 type Phase = "intro" | "face_scan" | "exam" | "submitted_now"
 
+/** Intl'siz (brauzerda uz locale ma'lumotlari yo'q): 21.12.2026 23:59 */
+function formatUntil(iso: string): string {
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return "—"
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 /* Maxsus ehtiyojli talabada (Face ID talab qilinmaydi) kamera umuman ochilmaydi —
    savollar to'g'ridan-to'g'ri ko'rsatiladi; qolgan hammada odatdagi FaceProctor */
 function ProctorShell({ skip, children, ...props }: { skip: boolean } & ComponentProps<typeof FaceProctor>) {
@@ -43,6 +51,15 @@ export default function ImtihonTopshirish() {
   const topicReopened = content?.isReopened === true
   const openForMe = content?.status === "open" ||
     (content?.status === "closed" && (topicReopened || retakeGranted))
+  // 2-qayta topshirish ruxsati: admin qo'ygan muddatgacha amal qiladi
+  const secondRetakeNotice = content?.retakeGranted === true && content.retakeRound === 2 ? (
+    <div className="mt-4 px-4 py-3 rounded-[8px] text-sm" style={{ backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe" }}>
+      <p style={{ color: "#5b21b6", fontFamily: "var(--font-poppins)", margin: 0 }}>
+        <strong>{t("scc.secondRetake")}</strong>
+        {content.retakeUntil ? ` · ${t("scc.secondRetakeUntil", { date: formatUntil(content.retakeUntil) })}` : ""}
+      </p>
+    </div>
+  ) : null
 
   const { data: settingsRes } = useApi(() => teachingApi.examSettings(), [])
   const examSettings = settingsRes?.data ?? null
@@ -624,6 +641,7 @@ export default function ImtihonTopshirish() {
                 : <span style={{ color: "#0e58a8" }}>{t("examTake.retakeGrantedNotice")}</span>
             )}
           </div>
+          {secondRetakeNotice}
           {practiceGate && (
             <div className="mt-4"><FacePracticeNotice back={`/imtihonlar/${id}`} required={facePractice.required} /></div>
           )}
@@ -687,6 +705,7 @@ export default function ImtihonTopshirish() {
             {content.maxScore != null && <span>{t("examTake.maxScore")} <strong>{content.maxScore}</strong></span>}
             {maxAttempts !== null && <span>{t("examTake.attemptsTimes")} <strong>{t("examTake.timesUnit", { n: maxAttempts })}</strong></span>}
           </div>
+          {secondRetakeNotice}
           {!a11y && (
           <div className="mt-4 px-4 py-3 rounded-[8px] text-sm"
             style={{ backgroundColor: "#f0f5ff", border: "1px solid rgba(14,88,168,0.15)" }}>

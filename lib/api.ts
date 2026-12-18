@@ -1517,6 +1517,10 @@ export interface TeacherContent {
   updatedAt: string
   /** Faqat talabaga: admin shu imtihonga unga qayta urinish bergan (topshirmagan bo'lsa ham) */
   retakeGranted?: boolean
+  /** Faqat talabaga: 2 — 2-qayta topshirish ruxsati */
+  retakeRound?: number
+  /** Faqat talabaga: ruxsat shu paytgacha amal qiladi (2-qayta topshirishda) */
+  retakeUntil?: string | null
 }
 
 /** GET /teaching/submissions/mine — talabaning o'z ishi bo'yicha qisqa holat */
@@ -1645,6 +1649,9 @@ export interface AdminOraliqDetail {
    5 kundan keyin qayta ochib bo'lmaydi; 10 kundan keyin — Arxivda. */
 export const REOPEN_WINDOW_DAYS = 5
 export const ARCHIVE_AFTER_DAYS = 10
+/** 2-qayta topshirish (2026-12-18): 5 kundan keyin, muddatdan 30 kungacha
+    o'sha nazoratning o'zida — o'qituvchi so'raydi, admin muddat qo'yib tasdiqlaydi */
+export const SECOND_RETAKE_DAYS = 30
 
 export interface ReopenWindow {
   deadline: string | null
@@ -1652,24 +1659,38 @@ export interface ReopenWindow {
   closesAt: string | null
   /** Shu paytdan keyin Arxivda (muddat + 10 kun) */
   archiveAt: string | null
+  /** Shu paytgacha 2-qayta topshirishni so'rash mumkin (muddat + 30 kun); eski backendda yo'q */
+  secondClosesAt?: string | null
   ended: boolean
   open: boolean
+  /** 5 kunlik oyna yopilgan, 2-qayta topshirish hali mumkin */
+  secondOpen?: boolean
+  /** Hozir so'rash mumkin bo'lgan bosqich: 1, 2 yoki null */
+  round?: 1 | 2 | null
   archived: boolean
 }
 
 /** Backenddagi reopenWindow bilan bir xil hisob (kartalar uchun) */
 export function reopenWindowOf(deadline: string | null, now = Date.now()): ReopenWindow {
   const d = deadline ? new Date(deadline).getTime() : NaN
-  if (!Number.isFinite(d)) return { deadline: null, closesAt: null, archiveAt: null, ended: false, open: true, archived: false }
+  if (!Number.isFinite(d)) {
+    return { deadline: null, closesAt: null, archiveAt: null, secondClosesAt: null, ended: false, open: true, secondOpen: false, round: 1, archived: false }
+  }
   const DAY = 24 * 60 * 60 * 1000
   const closes = d + REOPEN_WINDOW_DAYS * DAY
   const archive = d + ARCHIVE_AFTER_DAYS * DAY
+  const second = d + SECOND_RETAKE_DAYS * DAY
+  const open = now <= closes
+  const secondOpen = !open && now <= second
   return {
     deadline: new Date(d).toISOString(),
     closesAt: new Date(closes).toISOString(),
     archiveAt: new Date(archive).toISOString(),
+    secondClosesAt: new Date(second).toISOString(),
     ended: now > d,
-    open: now <= closes,
+    open,
+    secondOpen,
+    round: open ? 1 : secondOpen ? 2 : null,
     archived: now > archive,
   }
 }
@@ -1689,6 +1710,10 @@ export interface ReopenRequest {
   reviewedAt: string | null
   grantedCount: number
   createdAt: string
+  /** 1 — oddiy qayta ochish, 2 — 2-qayta topshirish; eski backendda yo'q (= 1) */
+  round?: 1 | 2
+  /** 2-qayta topshirish tasdiqlanganda: ruxsat shu paytgacha */
+  retakeUntil?: string | null
   content: {
     title: string
     type: string
@@ -1713,6 +1738,8 @@ export interface ReopenStudentRow {
   passed: boolean
   retakeGranted: boolean
   pending: boolean
+  /** 2-qayta topshirish imkoniyatini olgan (har talabaga bir marta) */
+  secondRetakeUsed?: boolean
   /** O'tmagan, ruxsati yo'q, so'rovda emas — belgilash mumkin */
   eligible: boolean
 }
@@ -1720,6 +1747,7 @@ export interface ReopenStudentRow {
 export interface ReopenInfo {
   window: ReopenWindow
   windowDays: number
+  secondDays?: number
   students: ReopenStudentRow[]
   requests: ReopenRequest[]
 }
@@ -3378,12 +3406,13 @@ export const adminApi = {
 
   /** O'qituvchilarning oraliq / mustaqil ishni qayta ochish so'rovlari */
   reopenRequests: (status: ReopenStatus | "all" = "pending") =>
-    get<{ success: boolean; data: ReopenRequest[]; pendingCount: number; windowDays: number }>(
+    get<{ success: boolean; data: ReopenRequest[]; pendingCount: number; windowDays: number; secondDays?: number; secondMaxOpenDays?: number }>(
       `/api/admin/reopen-requests?status=${encodeURIComponent(status)}`
     ),
 
-  reviewReopenRequest: (id: number, action: "approve" | "reject", note?: string) =>
-    patch<MsgRes & { data?: { granted: number } }>(`/api/admin/reopen-requests/${id}`, { action, note }),
+  /** retakeUntil — 2-qayta topshirish so'rovini tasdiqlashda majburiy (ISO) */
+  reviewReopenRequest: (id: number, action: "approve" | "reject", note?: string, retakeUntil?: string) =>
+    patch<MsgRes & { data?: { granted: number } }>(`/api/admin/reopen-requests/${id}`, { action, note, retakeUntil }),
 
   announcements: () => get<ListRes<AdminAnnouncement>>("/api/admin/announcements"),
 

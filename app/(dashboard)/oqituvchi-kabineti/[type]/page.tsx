@@ -26,6 +26,7 @@ import {
   reopenWindowOf,
   REOPEN_WINDOW_DAYS,
   ARCHIVE_AFTER_DAYS,
+  SECOND_RETAKE_DAYS,
 } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
 import { sortByName } from "@/lib/utils"
@@ -1503,7 +1504,9 @@ export default function TeacherContentTypePage() {
             const scored = isOraliqPage && isScoredControl(item)
             const win = scored ? reopenWindowOf(item.deadline, now) : null
             const inArchive = archivedIds.has(item.id)
-            const lockedRed = !!win && win.ended && !win.open && !inArchive
+            // 5 kundan keyin ham 30 kungacha 2-qayta topshirish mumkin — karta
+            // faqat shu muddat ham o'tgach qizil bo'ladi
+            const lockedRed = !!win && win.ended && !win.open && !win.secondOpen && !inArchive
             const reopenReq = scored ? latestReopen.get(item.id) : undefined
             return (
               <div key={item.id} className="bg-white rounded-[12px] p-5 flex flex-col gap-3"
@@ -1623,13 +1626,21 @@ export default function TeacherContentTypePage() {
                         style={{ color: "#b45309", backgroundColor: "#fffbeb", border: "1px solid #fde68a", fontFamily: "var(--font-poppins)" }}>
                         <Hourglass className="w-3.5 h-3.5" /> {reopenLeftLabel(t, win.closesAt, now, "long")}
                       </span>
-                    ) : (
+                    ) : win.secondOpen ? null : (
                       <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
                         title={t("typeContentOq.reopen.closedHint", { days: REOPEN_WINDOW_DAYS })}
                         style={{ color: "#fff", backgroundColor: "#dc2626", fontFamily: "var(--font-poppins)" }}>
                         <Lock className="w-3.5 h-3.5" /> {t("typeContentOq.reopen.closed")}
                       </span>
                     ))}
+                    {/* 2-qayta topshirish: arxivdagi kartada ham ko'rinadi (30 kungacha) */}
+                    {win.ended && win.secondOpen && (
+                      <span className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full"
+                        title={t("typeContentOq.reopen2.hint", { days: REOPEN_WINDOW_DAYS, second: SECOND_RETAKE_DAYS })}
+                        style={{ color: "#6d28d9", backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe", fontFamily: "var(--font-poppins)" }}>
+                        <Hourglass className="w-3.5 h-3.5" /> {t("typeContentOq.reopen2.left", { left: reopenLeftLabel(t, win.secondClosesAt ?? null, now, "short") })}
+                      </span>
+                    )}
                     {reopenReq && <ReopenStatusPill req={reopenReq} />}
                   </div>
                 )}
@@ -1699,6 +1710,16 @@ export default function TeacherContentTypePage() {
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       {t("typeContentOq.reopen.button")}
+                    </button>
+                  )}
+                  {!config.readOnly && win && win.ended && win.secondOpen && (
+                    <button
+                      onClick={() => setReopenFor(item)}
+                      className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-[6px] transition-colors"
+                      style={{ color: "#6d28d9", border: "1px solid #ddd6fe", backgroundColor: "#f5f3ff", fontFamily: "var(--font-poppins)" }}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {t("typeContentOq.reopen2.button")}
                     </button>
                   )}
                   {!config.readOnly && config.type === "exam" && !!item.controlType && (
@@ -1833,12 +1854,15 @@ const REOPEN_STATUS_STYLE: Record<ReopenStatus, { color: string; bg: string; Ico
 function ReopenStatusPill({ req }: { req: ReopenRequest }) {
   const { t } = useLanguage()
   const s = REOPEN_STATUS_STYLE[req.status]
+  const second = req.round === 2
   return (
     <span className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full"
       title={req.adminNote ? t("typeContentOq.reopen.adminNote", { note: req.adminNote }) : undefined}
       style={{ color: s.color, backgroundColor: s.bg, fontFamily: "var(--font-poppins)" }}>
       <s.Icon className="w-3.5 h-3.5" />
+      {second && <strong>{t("typeContentOq.reopen2.short")} ·</strong>}
       {t(`typeContentOq.reopen.status.${req.status}`, { n: req.grantedCount })}
+      {second && req.status === "approved" && req.retakeUntil && ` · ${t("typeContentOq.reopen2.until", { date: formatDateTime(req.retakeUntil) })}`}
     </span>
   )
 }
@@ -1865,8 +1889,13 @@ function ReopenRequestModal({ content, groupName, onClose, onChanged }: {
   const pendingReq = info?.requests.find(r => r.status === "pending") ?? null
   const history = (info?.requests ?? []).filter(r => r.status !== "pending")
   const win = info?.window ?? null
-  const canSend = !!win?.open && !pendingReq
+  // Hozir qaysi bosqich: 1 — oddiy qayta ochish (5 kun), 2 — 2-qayta
+  // topshirish (30 kungacha), null — hech biri (eski backendda round yo'q)
+  const round = win ? (win.round !== undefined ? win.round : win.open ? 1 : null) : null
+  const second = round === 2
+  const canSend = round !== null && !pendingReq
   const days = info?.windowDays ?? REOPEN_WINDOW_DAYS
+  const secondDays = info?.secondDays ?? SECOND_RETAKE_DAYS
   const font = { fontFamily: "var(--font-poppins)" }
 
   function toggle(id: number) {
@@ -1921,8 +1950,8 @@ function ReopenRequestModal({ content, groupName, onClose, onChanged }: {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold flex items-center gap-2" style={{ color: "#012970", ...font }}>
-              <RotateCcw className="w-5 h-5" style={{ color: "#b45309" }} />
-              {t("typeContentOq.reopen.button")}
+              <RotateCcw className="w-5 h-5" style={{ color: second ? "#6d28d9" : "#b45309" }} />
+              {t(second ? "typeContentOq.reopen2.button" : "typeContentOq.reopen.button")}
             </h2>
             <p className="text-xs mt-0.5" style={{ color: "#7293b9", ...font }}>
               {content.title}{slotLabel ? ` · ${slotLabel}` : ""} · {content.subjectName} · {groupName}
@@ -1933,17 +1962,24 @@ function ReopenRequestModal({ content, groupName, onClose, onChanged }: {
           </button>
         </div>
 
-        <p className="text-xs" style={{ color: "#445b7a", ...font }}>{t("typeContentOq.reopen.intro", { days })}</p>
+        <p className="text-xs" style={{ color: "#445b7a", ...font }}>
+          {second ? t("typeContentOq.reopen2.intro", { days, second: secondDays }) : t("typeContentOq.reopen.intro", { days })}
+        </p>
 
         {win && win.closesAt && (win.open ? (
           <div className="text-xs px-3 py-2 rounded-[8px] flex items-center gap-2" style={{ color: "#92400e", backgroundColor: "#fffbeb", border: "1px solid #fde68a", ...font }}>
             <Hourglass className="w-4 h-4 shrink-0" />
             {t("typeContentOq.reopen.until", { date: formatDateTime(win.closesAt), left: reopenLeftLabel(t, win.closesAt, now, "short") })}
           </div>
+        ) : second && win.secondClosesAt ? (
+          <div className="text-xs px-3 py-2 rounded-[8px] flex items-center gap-2" style={{ color: "#5b21b6", backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe", ...font }}>
+            <Hourglass className="w-4 h-4 shrink-0" />
+            {t("typeContentOq.reopen2.untilBanner", { date: formatDateTime(win.secondClosesAt), left: reopenLeftLabel(t, win.secondClosesAt, now, "short") })}
+          </div>
         ) : (
           <div className="text-xs font-medium px-3 py-2 rounded-[8px] flex items-center gap-2" style={{ color: "#fff", backgroundColor: "#dc2626", ...font }}>
             <Lock className="w-4 h-4 shrink-0" />
-            {t("typeContentOq.reopen.closedBanner", { date: formatDateTime(win.closesAt) })}
+            {t("typeContentOq.reopen.closedBanner", { date: formatDateTime(win.secondClosesAt ?? win.closesAt) })}
           </div>
         ))}
 
@@ -2013,6 +2049,7 @@ function ReopenRequestModal({ content, groupName, onClose, onChanged }: {
                     const status = s.retakeGranted ? { key: "granted", color: "#1d4ed8", bg: "#eff6ff" }
                       : s.pending ? { key: "pending", color: "#1d4ed8", bg: "#eff6ff" }
                       : s.passed ? { key: "passed", color: "#15803d", bg: "#f0fdf4" }
+                      : second && s.secondRetakeUsed ? { key: "secondUsed", color: "#6d28d9", bg: "#f5f3ff" }
                       : s.submittedAt ? { key: "failed", color: "#b45309", bg: "#fffbeb" }
                       : { key: "absent", color: "#b91c1c", bg: "#fef2f2" }
                     return (
@@ -2075,7 +2112,7 @@ function ReopenRequestModal({ content, groupName, onClose, onChanged }: {
           {canSend && students.length > 0 && (
             <button onClick={send} disabled={busy || selected.size === 0}
               className="flex items-center gap-2 px-4 py-2.5 rounded-[8px] text-sm font-medium disabled:opacity-60"
-              style={{ backgroundColor: "#b45309", color: "#fff", ...font }}>
+              style={{ backgroundColor: second ? "#6d28d9" : "#b45309", color: "#fff", ...font }}>
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               {t("typeContentOq.reopen.send", { n: selected.size })}
             </button>

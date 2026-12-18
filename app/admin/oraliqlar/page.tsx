@@ -7,7 +7,7 @@ import {
   ClipboardList, UserX, X, BookOpen, UsersRound, User, CalendarClock, Hourglass, XCircle, Send, Info, RotateCcw, Loader2,
 } from "lucide-react"
 import {
-  adminApi, reopenWindowOf, REOPEN_WINDOW_DAYS,
+  adminApi, reopenWindowOf, REOPEN_WINDOW_DAYS, SECOND_RETAKE_DAYS,
   type AdminExamListItem, type AdminOraliqStudent, type PeriodSource, type ReopenRequest, type ReopenStatus,
 } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
@@ -58,6 +58,17 @@ function leftUnits(closesAt: string | null, now: number): { unit: "days" | "hour
   return left >= DAY_MS ? { unit: "days", n: Math.ceil(left / DAY_MS) } : { unit: "hours", n: Math.max(1, Math.ceil(left / HOUR_MS)) }
 }
 const isScored = (e: { controlType: string | null }) => e.controlType === "oraliq" || e.controlType === "mustaqil"
+
+/** datetime-local qiymati (brauzer vaqti bo'yicha): 2026-12-21T23:59 */
+function toLocalInput(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+/** 2-qayta topshirish ruxsatining odatiy muddati: 3 kundan keyin, kun oxiri */
+function defaultUntil(now: number): string {
+  const d = new Date(now + 3 * DAY_MS)
+  d.setHours(23, 59, 0, 0)
+  return toLocalInput(d)
+}
 
 /* Bitta nazorat bo'yicha guruhning to'liq ro'yxati: kim topshirdi, kim
    kelmadi (muddat o'tgach 0), tanlanganlarga bir martalik qayta ochish */
@@ -297,7 +308,11 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
   const [actionError, setActionError] = useState<Record<number, string>>({})
   const [flash, setFlash] = useState<string | null>(null)
   const [windowDays, setWindowDays] = useState(REOPEN_WINDOW_DAYS)
+  const [secondDays, setSecondDays] = useState(SECOND_RETAKE_DAYS)
+  const [secondMaxOpenDays, setSecondMaxOpenDays] = useState(30)
   const [now, setNow] = useState(() => Date.now())
+  // 2-qayta topshirish: admin har so'rov uchun ruxsat muddatini tanlaydi (datetime-local)
+  const [untilById, setUntilById] = useState<Record<number, string>>({})
 
   const load = useCallback((s: ReopenStatus | "all") => {
     setLoading(true)
@@ -307,6 +322,8 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
         setRows(res.data ?? [])
         onPendingCount(res.pendingCount ?? 0)
         setWindowDays(res.windowDays ?? REOPEN_WINDOW_DAYS)
+        setSecondDays(res.secondDays ?? SECOND_RETAKE_DAYS)
+        setSecondMaxOpenDays(res.secondMaxOpenDays ?? 30)
         setNow(Date.now())
       })
       .catch((e) => setError(e instanceof Error ? e.message : t("common.error")))
@@ -316,11 +333,22 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
   useEffect(() => { load(status) }, [status, load])
 
   async function review(r: ReopenRequest, action: "approve" | "reject") {
+    const second = r.round === 2
+    let retakeUntil: string | undefined
+    if (action === "approve" && second) {
+      const raw = untilById[r.id] ?? defaultUntil(now)
+      const d = new Date(raw)
+      if (!raw || isNaN(d.getTime()) || d.getTime() <= Date.now()) {
+        setActionError((prev) => ({ ...prev, [r.id]: t("adminOraliq.req2.needUntil") }))
+        return
+      }
+      retakeUntil = d.toISOString()
+    }
     setActingId(r.id)
     setFlash(null)
     setActionError((prev) => ({ ...prev, [r.id]: "" }))
     try {
-      const res = await adminApi.reviewReopenRequest(r.id, action, notes[r.id]?.trim() || undefined)
+      const res = await adminApi.reviewReopenRequest(r.id, action, notes[r.id]?.trim() || undefined, retakeUntil)
       setFlash(`${r.content.title} · ${r.content.groupName}: ${res.message}`)
       load(status)
     } catch (e) {
@@ -335,7 +363,10 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
     <div className="flex flex-col gap-5">
       <div className="adm-tint flex items-start gap-2.5 px-4 py-3 text-xs" style={{ "--c": "var(--adm-accent)", color: "var(--adm-text-2)" } as CssVars}>
         <Info className="mt-px h-4 w-4 shrink-0 text-[var(--adm-accent)]" />
-        {t("adminOraliq.req.hint", { days: windowDays })}
+        <span>
+          {t("adminOraliq.req.hint", { days: windowDays })}{" "}
+          {t("adminOraliq.req2.hint", { days: windowDays, second: secondDays })}
+        </span>
       </div>
 
       <div className="adm-card flex flex-wrap items-center gap-2 p-3 sm:p-4">
@@ -373,8 +404,13 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
             const acting = actingId === r.id
             const isMiReq = r.content.controlType === "mustaqil"
             const slot = r.content.kind === "ON1" || r.content.kind === "ON2" ? r.content.kind : null
-            const left = leftUnits(r.window.closesAt, now)
-            const winOpen = r.window.closesAt ? new Date(r.window.closesAt).getTime() > now : true
+            // 2-qayta topshirish so'rovi muddatdan 30 kungacha tasdiqlanadi
+            const second = r.round === 2
+            const closesAt = second ? r.window.secondClosesAt ?? null : r.window.closesAt
+            const left = leftUnits(closesAt, now)
+            const winOpen = closesAt ? new Date(closesAt).getTime() > now : !second
+            const maxUntil = toLocalInput(new Date(now + secondMaxOpenDays * DAY_MS))
+            const minUntil = toLocalInput(new Date(now + HOUR_MS))
             return (
               <div key={r.id} className="adm-card flex flex-col gap-3 p-5" style={{ boxShadow: `inset 3px 0 0 ${cfg.color}, var(--adm-shadow)` }}>
                 <div className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--adm-text)]">
@@ -386,6 +422,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
                     </span>
                   )}
                   {r.content.type === "assignment" && <span className="adm-pill" style={{ "--c": "var(--role-pending)" } as CssVars}>{t("adminOraliq.formatAssignment")}</span>}
+                  {second && <span className="adm-pill" style={{ "--c": "#7c3aed" } as CssVars}><RotateCcw className="h-3 w-3" /> {t("adminOraliq.req2.badge")}</span>}
                   <span className="adm-pill" style={{ "--c": cfg.color } as CssVars}><StIcon className="h-3 w-3" /> {t(`adminOraliq.req.status.${r.status}`)}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -421,6 +458,22 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
 
                 {r.status === "pending" ? (
                   <div className="flex flex-col gap-2">
+                    {second && winOpen && (
+                      <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--adm-text-2)]">
+                        <CalendarClock className="h-4 w-4 text-[#7c3aed]" />
+                        {t("adminOraliq.req2.untilLabel")}
+                        <input
+                          type="datetime-local"
+                          value={untilById[r.id] ?? defaultUntil(now)}
+                          min={minUntil}
+                          max={maxUntil}
+                          onChange={(e) => setUntilById((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                          className="adm-input rounded-xl px-3 py-2 text-sm outline-none"
+                          style={NUM}
+                        />
+                        <span className="text-[11px] font-normal text-[var(--adm-muted)]">{t("adminOraliq.req2.untilHint", { n: secondMaxOpenDays })}</span>
+                      </label>
+                    )}
                     <input
                       value={notes[r.id] ?? ""}
                       onChange={(e) => setNotes((prev) => ({ ...prev, [r.id]: e.target.value }))}
@@ -448,6 +501,9 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
                   <div className="flex flex-col gap-1 text-xs text-[var(--adm-muted)]">
                     {r.reviewedAt && <span style={NUM}>{t("adminOraliq.req.reviewed", { name: r.reviewedByName ?? "—", date: fmt(r.reviewedAt) })}</span>}
                     {r.status === "approved" && <span style={{ color: "var(--adm-up)" }}>{t("adminOraliq.req.granted", { n: r.grantedCount })}</span>}
+                    {r.status === "approved" && second && r.retakeUntil && (
+                      <span style={{ color: "#7c3aed", ...NUM }}>{t("adminOraliq.req2.until", { date: fmt(r.retakeUntil) })}</span>
+                    )}
                     {r.adminNote && <span>{t("adminOraliq.req.adminNote", { note: r.adminNote })}</span>}
                   </div>
                 )}
@@ -684,6 +740,10 @@ export default function AdminOraliqlar() {
                         {isScored(exam) && (() => {
                           const win = reopenWindowOf(exam.deadline, now)
                           if (!win.ended) return null
+                          if (!win.open && win.secondOpen) {
+                            const left2 = leftUnits(win.secondClosesAt ?? null, now)
+                            return <span className="font-semibold" style={{ color: "#7c3aed" }}><RotateCcw className="-mt-0.5 mr-1 inline h-3 w-3" />{t(left2.unit === "days" ? "adminOraliq.req2.leftDays" : "adminOraliq.req2.leftHours", { n: left2.n })}</span>
+                          }
                           if (!win.open) return <span className="font-semibold" style={{ color: "var(--role-admin)" }}><Lock className="-mt-0.5 mr-1 inline h-3 w-3" />{t("adminOraliq.reopenClosed")}</span>
                           const left = leftUnits(win.closesAt, now)
                           return <span className="font-semibold" style={{ color: "var(--role-pending)" }}><Hourglass className="-mt-0.5 mr-1 inline h-3 w-3" />{t(left.unit === "days" ? "adminOraliq.reopenLeft" : "adminOraliq.reopenLeftHours", { n: left.n })}</span>

@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   GraduationCap, CheckCircle2, CalendarDays, AlertCircle, Clock, BadgeCheck, ChevronRight, ChevronDown,
   BookOpen, User, ListFilter, Activity, Search, X, Timer, FileWarning, Lock, XCircle, FileText, BarChart3,
-  Eye, Play, Send, ArrowRight, Hourglass,
+  Eye, Play, Send, ArrowRight, Hourglass, RotateCcw,
 } from "lucide-react"
 import { teachingApi, type TeacherContent, type MySubmissionLite, type TeachingFile } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
@@ -461,11 +461,16 @@ function ExamRow({ row, index, detailsOpen, formOpen, onToggle, onChanged, kindL
   const opensAt = ms(item.availableFrom)
   const isTest = item.type === "exam" && item.questionCount > 0
   const points = item.controlType === "oraliq" ? oraliqPoints(item) : item.gradePoints
-  const left = status === "todo" && deadline != null ? timeLeft(deadline) : null
+  // 2-qayta topshirish: muddat — admin qo'ygan ruxsat muddati (nazoratniki o'tib ketgan)
+  const secondRetake = item.retakeGranted === true && item.retakeRound === 2
+  const retakeUntil = secondRetake ? ms(item.retakeUntil) : null
+  const dueAt = retakeUntil ?? deadline
+  const left = status === "todo" && dueAt != null ? timeLeft(dueAt) : null
   const file = status !== "upcoming" && !isTest ? taskFiles(item)[0] : undefined
 
   const dateLine = status === "upcoming" && opensAt != null
     ? t("examsBoard.opens", { date: dateTime(opensAt) })
+    : retakeUntil != null ? t("examsBoard.secondUntil", { date: dateTime(retakeUntil) })
     : deadline != null ? t("examsBoard.deadline", { date: dateTime(deadline) }) : t("examsBoard.noDeadline")
 
   const primaryCls = "flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
@@ -532,7 +537,8 @@ function ExamRow({ row, index, detailsOpen, formOpen, onToggle, onChanged, kindL
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          {left && deadline != null && <Pill color={leftColor(deadline)} Icon={Timer}>{left}</Pill>}
+          {secondRetake && <Pill color="#7c3aed" Icon={RotateCcw}>{t("scc.secondRetake")}</Pill>}
+          {left && dueAt != null && <Pill color={leftColor(dueAt)} Icon={Timer}>{left}</Pill>}
           <Pill color={st.color} Icon={st.Icon}>{t(`examsBoard.status.${status}`)}</Pill>
         </div>
         <div className="grid grid-cols-2 gap-2 lg:contents">
