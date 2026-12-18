@@ -3035,6 +3035,8 @@ export const dictionary: Record<string, DictEntry> = {
   "header.logout":         { uz: "Chiqish",                 ru: "Выйти",                    en: "Log out",               kaa: "Shıǵıw" },
   "theme.enableLight":     { uz: "Kun rejimini yoqish",     ru: "Включить светлую тему",    en: "Switch to light mode",  kaa: "Kúndizgi rejimdi qosıw" },
   "theme.enableDark":      { uz: "Tun rejimini yoqish",     ru: "Включить тёмную тему",     en: "Switch to dark mode",   kaa: "Túngi rejimdi qosıw" },
+  "winter.snowOff":        { uz: "Qorni to'xtatish",        ru: "Остановить снег",          en: "Stop snow",             kaa: "Qardı toqtatıw" },
+  "winter.snowOn":         { uz: "Qorni yoqish",            ru: "Включить снег",            en: "Turn on snow",          kaa: "Qardı qosıw" },
   "theme.light":           { uz: "Kun rejimi",              ru: "Светлая тема",             en: "Light mode",            kaa: "Kúndizgi rejim" },
   "theme.dark":            { uz: "Tun rejimi",              ru: "Тёмная тема",              en: "Dark mode",             kaa: "Túngi rejim" },
   "sidebar.murojaatlar":   { uz: "Murojaatlar",             ru: "Обращения",                en: "Support requests",      kaa: "Múrájatlar" },

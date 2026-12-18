@@ -152,7 +152,7 @@ export function SnowCanvas({ speed, dark, className }: { speed: number; dark: bo
       scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5_000_000 / (w * h)))
       canvas.width = Math.round(w * scale)
       canvas.height = Math.round(h * scale)
-      const count = Math.min(limit, Math.max(34, Math.min(210, Math.round((w * h) / 12_500))))
+      const count = Math.min(limit, Math.max(18, Math.min(90, Math.round((w * h) / 26_000))))
       while (flakes.length < count) flakes.push(makeFlake(w, h, true))
       flakes = flakes.slice(0, count)
     }

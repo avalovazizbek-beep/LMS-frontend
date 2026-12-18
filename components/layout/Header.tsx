@@ -9,6 +9,7 @@ import { useApi } from "@/hooks/useApi"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher"
 import { NotificationBell } from "@/components/layout/NotificationBell"
+import { SnowToggle } from "@/components/winter/SnowToggle"
 import { PersonAvatar } from "@/components/ui/PersonAvatar"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { isZoomReviewSession, ZOOM_REVIEW_LOGIN_PATH } from "@/lib/zoomReview"
@@ -99,6 +100,7 @@ export function Header({ onMenuClick }: HeaderProps) {
 
       {/* O'ngdan: Bildirishnoma + Avatar + Dropdown */}
       <div className="flex items-center gap-4">
+        <SnowToggle />
         <LanguageSwitcher />
         <ThemeToggle />
 

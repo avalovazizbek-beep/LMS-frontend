@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { getWinter, getWinterPaused, loadWinter, restoreWinter, subscribeWinter } from "@/lib/winter"
+import { getWinter, getWinterPaused, getWinterUserOff, loadWinter, restoreWinter, subscribeWinter } from "@/lib/winter"
 import { SnowCanvas } from "./SnowCanvas"
 import styles from "./winter.module.css"
 import "./winter-page.css"
@@ -79,6 +79,7 @@ export default function WinterScene() {
   const { resolvedTheme } = useTheme()
   const config = useSyncExternalStore(subscribeWinter, getWinter, () => null)
   const paused = useSyncExternalStore(subscribeWinter, getWinterPaused, () => false)
+  const userOff = useSyncExternalStore(subscribeWinter, getWinterUserOff, () => false)
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => false)
 
   // Admin o'chirsa yoki tezlikni o'zgartirsa — ochiq turgan sahifalarga ham yetib boradi
@@ -118,7 +119,7 @@ export default function WinterScene() {
           <Snowman />
         </>
       )}
-      {!reduced && <SnowCanvas speed={config.speed} dark={resolvedTheme === "dark"} className={styles.snow} />}
+      {!reduced && !userOff && <SnowCanvas speed={config.speed} dark={resolvedTheme === "dark"} className={styles.snow} />}
     </>
   )
 }

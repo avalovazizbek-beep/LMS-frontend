@@ -5,8 +5,11 @@ import { siteApi, type WinterConfig } from "@/lib/api"
    Oxirgi qiymat localStorage'da — sahifa yangilanganda qor kutib turmasdan boshlanadi. */
 
 const KEY = "lms_winter"
+const OFF_KEY = "lms_winter_off"
 let config: WinterConfig | null = null
 let paused = false
+/** Foydalanuvchi yuqori paneldagi tugma bilan qorni o'zi uchun to'xtatgan */
+let userOff = false
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(fn => fn())
 
@@ -16,6 +19,14 @@ export function subscribeWinter(fn: () => void) {
 }
 export const getWinter = () => config
 export const getWinterPaused = () => paused
+export const getWinterUserOff = () => userOff
+
+export function setWinterUserOff(value: boolean) {
+  if (userOff === value) return
+  userOff = value
+  try { if (value) localStorage.setItem(OFF_KEY, "1"); else localStorage.removeItem(OFF_KEY) } catch { /* storage yopiq */ }
+  emit()
+}
 
 export function setWinter(next: WinterConfig) {
   if (config && config.enabled === next.enabled && config.speed === next.speed) return
@@ -33,6 +44,7 @@ export function setWinterPaused(value: boolean) {
 
 export function restoreWinter() {
   if (config) return
+  try { userOff = localStorage.getItem(OFF_KEY) === "1" } catch { /* storage yopiq */ }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as WinterConfig | null
     if (saved && typeof saved.enabled === "boolean" && Number.isFinite(saved.speed)) setWinter({ enabled: saved.enabled, speed: saved.speed })
