@@ -391,7 +391,7 @@ export default function SurveyEditorPage() {
       </Section>
 
       {/* Pastki amal paneli */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 md:left-auto md:right-0" style={{ pointerEvents: "none" }}>
+      <div data-winter-lift="dodge" className="fixed bottom-0 left-0 right-0 z-30 md:left-auto md:right-0" style={{ pointerEvents: "none" }}>
         <div className="mx-auto flex max-w-5xl justify-end px-3 pb-4 sm:px-8" style={{ pointerEvents: "auto" }}>
           <div className="adm-pop flex flex-wrap items-center gap-2 p-2.5">
             {dirty && <span className="hidden px-2 text-xs font-medium sm:inline" style={{ color: "var(--role-pending)" }}>Saqlanmagan o&apos;zgarishlar bor</span>}

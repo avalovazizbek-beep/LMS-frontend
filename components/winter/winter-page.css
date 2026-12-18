@@ -3,6 +3,8 @@
 html[data-winter] {
   --winter-ground: clamp(30px, 5.6vh, 72px);
   --winter-man: clamp(82px, 9.4vw, 232px);
+  /* qorboboning o'ng chetdan masofasi (winter.module.css .man) */
+  --winter-man-right: clamp(8px, 4.4vw, 110px);
 }
 /* Sahifa oxirgi qatori qor va qorbobo ostida qolmasin */
 html[data-winter="full"] {
@@ -18,5 +20,24 @@ html[data-winter="full"] .adm-sidebar {
   /* past ekranda menyu ostidagi surat yashirin — oxirgi bandlarga joy */
   html[data-winter="full"] aside nav {
     padding-bottom: var(--winter-ground);
+  }
+}
+
+/* Pastki amal panellari qor uyumi va qorbobo ostida qolmasin (2026-12-18).
+   data-winter-lift — qor uyumi ustiga ko'tariladi va qor ustida turadi;
+   data-winter-lift="dodge" — o'ngdagi qorbobo yoniga ham suriladi
+   (telefonda yon tomonga joy yo'q — qorbobo ustiga ko'tariladi).
+   Qor o'chirilsa panel o'z joyiga qaytadi. */
+html[data-winter="full"] [data-winter-lift] {
+  bottom: var(--winter-ground);
+  z-index: 33;
+}
+html[data-winter="full"] [data-winter-lift="dodge"] {
+  padding-right: calc(var(--winter-man-right) + var(--winter-man) + 8px);
+}
+@media (max-width: 639px) {
+  html[data-winter="full"] [data-winter-lift="dodge"] {
+    bottom: calc(var(--winter-ground) * 0.22 + var(--winter-man) * 1.08);
+    padding-right: 0;
   }
 }

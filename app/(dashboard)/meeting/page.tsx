@@ -2040,7 +2040,7 @@ function PrejoinStage({
 
           {/* Sticky on mobile so the join button stays reachable without scrolling
               past the preview/toggle cards above it; normal flow on desktop. */}
-          <div className="sticky bottom-0 -mx-5 mt-6 space-y-3 border-t border-[#d8e6f7] bg-white px-5 py-3 xl:static xl:mx-0 xl:border-0 xl:bg-transparent xl:px-0 xl:py-0">
+          <div data-winter-lift className="sticky bottom-0 -mx-5 mt-6 space-y-3 border-t border-[#d8e6f7] bg-white px-5 py-3 xl:static xl:mx-0 xl:border-0 xl:bg-transparent xl:px-0 xl:py-0">
             <PrimaryButton onClick={onEnter} loading={joining} disabled={joining}>
               {!joining ? <Play className="h-4 w-4 fill-current" /> : null}
               {t("meetingPage.enterMeeting")}

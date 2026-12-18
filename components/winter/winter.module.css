@@ -57,7 +57,7 @@
 /* ── Qorbobo ─────────────────────────────────────────────────────── */
 .man {
   position: fixed;
-  right: clamp(8px, 4.4vw, 110px);
+  right: var(--winter-man-right, clamp(8px, 4.4vw, 110px));
   bottom: calc(var(--winter-ground) * 0.22);
   z-index: 31;
   width: var(--winter-man);
