@@ -1,6 +1,6 @@
 "use client"
 
-import { HelpCircle } from "lucide-react"
+import { Megaphone } from "lucide-react"
 import { PageHero } from "@/components/layout/PageHero"
 import { announcementsApi } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
@@ -20,7 +20,7 @@ export default function YoriqnomaPage() {
   return (
     <section className="flex flex-col min-h-full">
       <div className="p-4 sm:p-6 lg:p-[30px] flex flex-col gap-5">
-        <PageHero icon={HelpCircle} title={t("yoriqnoma.title")} subtitle={t("yoriqnoma.subtitle")} />
+        <PageHero icon={Megaphone} title={t("yoriqnoma.title")} subtitle={t("yoriqnoma.subtitle")} />
         {items.length === 0 && (
           <div className="bg-white rounded-[10px] p-8 text-center" style={{ border: "1px solid rgba(1,41,112,0.1)" }}>
             <p className="text-sm text-[#7293b9]" style={{ fontFamily: "var(--font-poppins)" }}>

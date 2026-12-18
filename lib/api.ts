@@ -3546,6 +3546,42 @@ export const siteApi = {
   },
 }
 
+/* ── «Qo'llanma» bo'limi — sayt bo'yicha video va matnli qo'llanma (backend /api/guide) ── */
+export type GuideRole = "oqituvchi" | "talaba"
+export interface GuideSection {
+  h: string
+  step: number | null
+  p: string[]
+  steps: string[]
+  p2: string | null
+  table: { head: string[]; rows: string[][] } | null
+  code: string | null
+  figs: { img: string; cap: string }[]
+  bullets: string[]
+  tip: string | null
+  warn: string | null
+}
+export interface GuideItem {
+  no: number
+  title: string
+  name: string
+  summary: string
+  learn: string[]
+  intro: string
+  duration: number
+  video: string
+  vtt: string
+  poster: string
+  pdf: string
+  pdfName: string
+  sections: GuideSection[]
+  faq: { q: string; a: string }[]
+}
+export const guideApi = {
+  manifest: (role: GuideRole) => get<{ success: boolean; data: { title?: string; updated?: string; items: GuideItem[] } }>(`/api/guide/${role}`),
+  mediaUrl: (role: GuideRole, file: string) => `${BASE}/api/guide/media/${role}/${encodeURIComponent(file)}`,
+}
+
 export const announcementsApi = {
   mine: () => get<ListRes<Announcement>>("/api/announcements/mine"),
   // Yo'riqnoma sahifasi uchun — popup'da "X" bosib yopilgan bo'lsa ham
