@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { getWinter, getWinterPaused, getWinterUserOff, loadWinter, restoreWinter, subscribeWinter } from "@/lib/winter"
+import { getWinter, getWinterPaused, getWinterUserOff, loadWinter, restoreWinter, subscribeWinter, syncWinterOwner } from "@/lib/winter"
 import { SnowCanvas } from "./SnowCanvas"
 import styles from "./winter.module.css"
 import "./winter-page.css"
@@ -99,6 +99,9 @@ export default function WinterScene() {
       document.removeEventListener("visibilitychange", refresh)
     }
   }, [])
+
+  // Kirish/chiqishda sahifa almashadi — shu payt kim kirganini qayta tekshiramiz
+  useEffect(() => { syncWinterOwner() }, [pathname])
 
   const scene = config?.enabled && !paused ? sceneFor(pathname) : null
   useEffect(() => {
