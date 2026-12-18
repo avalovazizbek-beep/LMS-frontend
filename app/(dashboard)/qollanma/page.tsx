@@ -2,7 +2,7 @@
 
 import { Fragment, Suspense, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { BookOpenCheck, ChevronLeft, ChevronRight, Clock3, Download, Lightbulb, PlayCircle, TriangleAlert } from "lucide-react"
+import { AlignLeft, BookOpenCheck, ChevronLeft, ChevronRight, Clock3, Download, ExternalLink, FileText, Lightbulb, PlayCircle, TriangleAlert, type LucideIcon } from "lucide-react"
 import { PageHero } from "@/components/layout/PageHero"
 import { guideApi, type GuideItem, type GuideRole, type GuideSection } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
@@ -25,14 +25,23 @@ function rich(text: string): ReactNode {
 
 const minutes = (s: number) => Math.max(1, Math.round(s / 60))
 
+/** Bo'lim ichida bittasi ko'rinadi: video, PDF yoki matn (?k=...) */
+type Kind = "video" | "pdf" | "matn"
+const KINDS: { k: Kind; icon: LucideIcon; label: string }[] = [
+  { k: "video", icon: PlayCircle, label: "qollanma.video" },
+  { k: "pdf", icon: FileText, label: "qollanma.doc" },
+  { k: "matn", icon: AlignLeft, label: "qollanma.text" },
+]
+const asKind = (v: string | null | undefined): Kind => (v === "pdf" || v === "matn" ? v : "video")
+
 function Section({ s, role }: { s: GuideSection; role: GuideRole }) {
   const { t } = useLanguage()
   const figs = s.figs.map((f) => (
-    <figure key={f.img} className="flex flex-col gap-2">
+    <figure key={f.img} className="flex flex-col items-center gap-2">
       <a href={guideApi.mediaUrl(role, f.img)} target="_blank" rel="noreferrer"
-        className="block overflow-hidden rounded-[8px] border border-[var(--lms-border)]">
+        className="block max-w-full overflow-hidden rounded-[8px] border border-[var(--lms-border)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={guideApi.mediaUrl(role, f.img)} alt={f.cap} loading="lazy" className="block h-auto w-full" />
+        <img src={guideApi.mediaUrl(role, f.img)} alt={f.cap} loading="lazy" className="block h-auto max-h-[70vh] w-auto max-w-full" />
       </a>
       {f.cap && <figcaption className="text-center text-xs text-[var(--lms-muted)]">{rich(f.cap)}</figcaption>}
     </figure>
@@ -107,68 +116,98 @@ function Section({ s, role }: { s: GuideSection; role: GuideRole }) {
   )
 }
 
-function ItemView({ item, role, items, open }: { item: GuideItem; role: GuideRole; items: GuideItem[]; open: (no: number | null) => void }) {
+function ItemView({ item, role, items, kind, open }: {
+  item: GuideItem; role: GuideRole; items: GuideItem[]; kind: Kind; open: (no: number | null, k?: Kind) => void
+}) {
   const { t } = useLanguage()
   const idx = items.findIndex((x) => x.no === item.no)
   const prev = idx > 0 ? items[idx - 1] : null
   const next = idx < items.length - 1 ? items[idx + 1] : null
   const btn = "inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--lms-border)] bg-[var(--lms-cell)] px-3 py-2 text-sm font-medium text-[var(--lms-primary)] transition-colors hover:bg-[var(--lms-bg)]"
+  const pdfUrl = guideApi.mediaUrl(role, item.pdf)
 
   return (
     <>
       <PageHero icon={BookOpenCheck} title={item.title} onBack={() => open(null)}
         badge={<span className="rounded-full bg-[var(--lms-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--lms-button)]">{t("qollanma.part", { n: item.no })}</span>} />
 
-      <div className={`${CARD} overflow-hidden`}>
-        {/* Subtitr videoning o'zida yozilgan — alohida <track> qo'shilmaydi */}
-        <video key={item.video} controls preload="metadata" playsInline
-          poster={guideApi.mediaUrl(role, item.poster)} className="block aspect-video w-full bg-black">
-          <source src={guideApi.mediaUrl(role, item.video)} type="video/mp4" />
-        </video>
-        <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4" style={FONT}>
-          <a href={guideApi.mediaUrl(role, item.pdf)} download={item.pdfName} className={btn}>
-            <Download className="h-4 w-4" /> {t("qollanma.pdf")}
-          </a>
-          <span className="inline-flex items-center gap-1 text-xs text-[var(--lms-muted)]">
-            <Clock3 className="h-3.5 w-3.5" /> {t("qollanma.min", { m: minutes(item.duration) })}
-          </span>
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4" style={FONT}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="tablist" className="inline-flex rounded-[10px] border border-[var(--lms-border)] bg-[var(--lms-cell)] p-1">
+            {KINDS.map(({ k, icon: Icon, label }) => (
+              <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => open(item.no, k)}
+                className={`inline-flex items-center gap-1.5 rounded-[8px] px-4 py-2 text-sm font-medium transition-colors ${
+                  kind === k ? "bg-[var(--lms-button)] text-white" : "text-[var(--lms-primary)] hover:bg-[var(--lms-bg)]"}`}>
+                <Icon className="h-4 w-4" /> {t(label)}
+              </button>
+            ))}
+          </div>
           <span className="flex-1" />
-          {prev && <button type="button" onClick={() => open(prev.no)} className={btn}><ChevronLeft className="h-4 w-4" /> {t("qollanma.prev")}</button>}
-          {next && <button type="button" onClick={() => open(next.no)} className={btn}>{t("qollanma.next")} <ChevronRight className="h-4 w-4" /></button>}
+          {prev && <button type="button" onClick={() => open(prev.no, kind)} className={btn}><ChevronLeft className="h-4 w-4" /> {t("qollanma.prev")}</button>}
+          {next && <button type="button" onClick={() => open(next.no, kind)} className={btn}>{t("qollanma.next")} <ChevronRight className="h-4 w-4" /></button>}
         </div>
-      </div>
 
-      <div className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`} style={FONT}>
-        <div className="text-xs font-semibold uppercase tracking-wide text-[var(--lms-muted)]">{t("qollanma.learn")}</div>
-        <div className="flex flex-wrap gap-2">
-          {item.learn.map((x, i) => <span key={i} className="rounded-[8px] bg-[var(--lms-soft)] px-3 py-1.5 text-sm font-medium text-[var(--lms-primary)]">{rich(x)}</span>)}
-        </div>
-        <p className="border-l-4 border-[var(--lms-button)] pl-3 text-sm leading-6 text-[var(--lms-primary)]">{rich(item.intro)}</p>
-      </div>
-
-      {item.sections.map((s, i) => <Section key={i} s={s} role={role} />)}
-
-      {item.faq.length > 0 && (
-        <section className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`} style={FONT}>
-          <h2 className="text-lg font-semibold text-[var(--lms-primary)]">{t("qollanma.faq")}</h2>
-          {item.faq.map((f, i) => (
-            <div key={i} className="rounded-[8px] border border-[var(--lms-border)] p-3">
-              <b className="text-sm text-[var(--lms-primary)]">{rich(f.q)}</b>
-              <p className="mt-1 text-sm leading-6 text-[var(--lms-muted)]">{rich(f.a)}</p>
+        {kind === "video" && (
+          <div className={`${CARD} overflow-hidden`}>
+            {/* Subtitr videoning o'zida yozilgan — alohida <track> qo'shilmaydi */}
+            <video key={item.video} controls preload="metadata" playsInline
+              poster={guideApi.mediaUrl(role, item.poster)} className="block aspect-video w-full bg-black">
+              <source src={guideApi.mediaUrl(role, item.video)} type="video/mp4" />
+            </video>
+            <div className="flex items-center gap-2 p-3 text-sm text-[var(--lms-muted)] sm:p-4">
+              <Clock3 className="h-4 w-4 shrink-0" />
+              <span>{t("qollanma.min", { m: minutes(item.duration) })} · {item.summary}</span>
             </div>
-          ))}
-        </section>
-      )}
+          </div>
+        )}
 
-      {next && (
-        <button type="button" onClick={() => open(next.no)} className={`${CARD} flex items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-[var(--lms-bg)]`} style={FONT}>
-          <span>
-            <span className="block text-xs text-[var(--lms-muted)]">{t("qollanma.next")} · {t("qollanma.part", { n: next.no })}</span>
-            <span className="block font-semibold text-[var(--lms-primary)]">{next.title}</span>
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-[var(--lms-button)]" />
-        </button>
-      )}
+        {kind === "pdf" && (
+          <div className={`${CARD} overflow-hidden`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-[var(--lms-border)] p-3">
+              <a href={pdfUrl} download={item.pdfName} className={btn}><Download className="h-4 w-4" /> {t("qollanma.pdf")}</a>
+              <a href={pdfUrl} target="_blank" rel="noreferrer" className={btn}><ExternalLink className="h-4 w-4" /> {t("qollanma.openPdf")}</a>
+            </div>
+            {/* Telefon brauzerlari PDF'ni iframe ichida ko'rsatmaydi — u yerda faqat tugmalar */}
+            <iframe key={item.pdf} src={`${pdfUrl}#view=FitH`} title={item.title} className="hidden h-[78vh] w-full bg-[var(--lms-bg)] md:block" />
+          </div>
+        )}
+
+        {kind === "matn" && (
+          <>
+            <div className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`}>
+              <div className="text-xs font-semibold uppercase tracking-wide text-[var(--lms-muted)]">{t("qollanma.learn")}</div>
+              <div className="flex flex-wrap gap-2">
+                {item.learn.map((x, i) => <span key={i} className="rounded-[8px] bg-[var(--lms-soft)] px-3 py-1.5 text-sm font-medium text-[var(--lms-primary)]">{rich(x)}</span>)}
+              </div>
+              <p className="border-l-4 border-[var(--lms-button)] pl-3 text-sm leading-6 text-[var(--lms-primary)]">{rich(item.intro)}</p>
+            </div>
+
+            {item.sections.map((s, i) => <Section key={i} s={s} role={role} />)}
+
+            {item.faq.length > 0 && (
+              <section className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`}>
+                <h2 className="text-lg font-semibold text-[var(--lms-primary)]">{t("qollanma.faq")}</h2>
+                {item.faq.map((f, i) => (
+                  <div key={i} className="rounded-[8px] border border-[var(--lms-border)] p-3">
+                    <b className="text-sm text-[var(--lms-primary)]">{rich(f.q)}</b>
+                    <p className="mt-1 text-sm leading-6 text-[var(--lms-muted)]">{rich(f.a)}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {next && (
+              <button type="button" onClick={() => open(next.no, kind)} className={`${CARD} flex items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-[var(--lms-bg)]`}>
+                <span>
+                  <span className="block text-xs text-[var(--lms-muted)]">{t("qollanma.next")} · {t("qollanma.part", { n: next.no })}</span>
+                  <span className="block font-semibold text-[var(--lms-primary)]">{next.title}</span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-[var(--lms-button)]" />
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </>
   )
 }
@@ -187,9 +226,10 @@ function QollanmaInner() {
   const { data, loading, error, refetch } = useApi(() => (role ? guideApi.manifest(role) : Promise.resolve(null)), [role])
   const items = useMemo(() => data?.data?.items ?? [], [data])
   const selected = items.find((x) => x.no === Number(params?.get("b"))) ?? null
+  const kind = asKind(params?.get("k"))
 
-  const open = (no: number | null) => {
-    router.push(no ? `/qollanma?b=${no}` : "/qollanma", { scroll: false })
+  const open = (no: number | null, k: Kind = "video") => {
+    router.push(no ? `/qollanma?b=${no}${k === "video" ? "" : `&k=${k}`}` : "/qollanma", { scroll: false })
     // Dashboard'da sahifa oynada emas, ichki blokda aylanadi — tepaga qaytaramiz
     document.querySelector<HTMLElement>("main")?.scrollTo({ top: 0 })
     window.scrollTo({ top: 0 })
@@ -201,7 +241,7 @@ function QollanmaInner() {
   return (
     <section className="flex min-h-full flex-col">
       <div className="flex flex-col gap-5 p-4 sm:p-6 lg:p-[30px]">
-        {selected ? <ItemView item={selected} role={role} items={items} open={open} /> : (
+        {selected ? <ItemView item={selected} role={role} items={items} kind={kind} open={open} /> : (
           <>
             <PageHero icon={BookOpenCheck} title={t("qollanma.title")} subtitle={t("qollanma.subtitle")} />
             {items.length === 0 ? (
@@ -209,30 +249,27 @@ function QollanmaInner() {
                 <p className="text-sm text-[var(--lms-muted)]" style={FONT}>{t("qollanma.empty")}</p>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" style={FONT}>
+              <div className="grid gap-3 2xl:grid-cols-2" style={FONT}>
                 {items.map((item) => (
-                  <button key={item.no} type="button" onClick={() => open(item.no)}
-                    className={`${CARD} group flex flex-col overflow-hidden text-left transition-shadow hover:shadow-[var(--lms-shadow)]`}>
-                    <span className="relative block aspect-video w-full overflow-hidden bg-[var(--lms-soft)]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={guideApi.mediaUrl(role, item.poster)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
-                      <span className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
-                      {/* sarlavha muqovaning yuqori qismida — tugma pastroqda */}
-                      <span className="absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--lms-button)]/90 shadow-lg transition-transform group-hover:scale-110">
-                          <PlayCircle className="h-8 w-8 text-white" />
-                        </span>
+                  <div key={item.no} className={`${CARD} flex min-w-0 flex-col gap-3 p-3 transition-shadow hover:shadow-[var(--lms-shadow)] sm:flex-row sm:items-center sm:px-4`}>
+                    <button type="button" onClick={() => open(item.no)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[var(--lms-soft)] text-sm font-bold text-[var(--lms-button)]">
+                        {String(item.no).padStart(2, "0")}
                       </span>
-                      <span className="absolute bottom-2 right-2 rounded-[6px] bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
-                        {t("qollanma.min", { m: minutes(item.duration) })}
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-[var(--lms-primary)]">{item.title}</span>
+                        <span className="block truncate text-xs text-[var(--lms-muted)]">{t("qollanma.min", { m: minutes(item.duration) })} · {item.summary}</span>
                       </span>
+                    </button>
+                    <span className="flex shrink-0 gap-1.5">
+                      {KINDS.map(({ k, icon: Icon, label }) => (
+                        <button key={k} type="button" onClick={() => open(item.no, k)}
+                          className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--lms-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--lms-primary)] transition-colors hover:border-[var(--lms-button)] hover:text-[var(--lms-button)]">
+                          <Icon className="h-3.5 w-3.5" /> {t(label)}
+                        </button>
+                      ))}
                     </span>
-                    <span className="flex flex-1 flex-col gap-1.5 p-4">
-                      <span className="text-xs font-semibold text-[var(--lms-button)]">{t("qollanma.part", { n: item.no })}</span>
-                      <span className="font-semibold leading-snug text-[var(--lms-primary)]">{item.title}</span>
-                      <span className="line-clamp-2 text-sm text-[var(--lms-muted)]">{item.summary}</span>
-                    </span>
-                  </button>
+                  </div>
                 ))}
               </div>
             )}
