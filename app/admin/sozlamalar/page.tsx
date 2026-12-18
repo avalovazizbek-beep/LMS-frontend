@@ -11,6 +11,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { CertificatePreview, CertificateModal, downloadCertificatePdf } from "@/components/teaching/TeacherCertificate"
 import { AssistantAccessSection } from "@/components/admin/AssistantAccessSection"
 import { WinterSettingsCard } from "@/components/admin/WinterSettingsCard"
+import { AlphabetSettingsCard } from "@/components/admin/AlphabetSettingsCard"
 
 const font = { fontFamily: "var(--font-poppins)" } as const
 const inputStyle = { border: "1px solid #d6e2f3", color: "#0b2a8a", backgroundColor: "#fff", ...font } as const
@@ -294,6 +295,7 @@ export default function AdminSozlamalar() {
       ) : (
         <div className="flex flex-col gap-6">
           <WinterSettingsCard settings={settings} />
+          <AlphabetSettingsCard settings={settings} />
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(340px,480px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(400px,560px)] gap-6 items-start">
             {/* ── Chap: sozlamalar ── */}
             <div className="flex flex-col gap-4 min-w-0">

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import SplashScreen from "@/components/SplashScreen"
 import DevtoolsGuard from "@/components/DevtoolsGuard"
 import WinterScene from "@/components/winter/WinterScene"
+import NewAlphabetLayer from "@/components/NewAlphabetLayer"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -104,6 +105,7 @@ export default async function RootLayout({
           <ThemeProvider>
             {children}
             <WinterScene />
+            <NewAlphabetLayer />
           </ThemeProvider>
         </LanguageProvider>
       </body>

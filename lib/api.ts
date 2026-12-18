@@ -3539,7 +3539,8 @@ export interface WinterConfig {
 }
 
 export const siteApi = {
-  effects: async (): Promise<{ data?: { winter?: WinterConfig } } | null> => {
+  /** alphabet.newLatin — admin yangi o'zbek alifbosini yoqqan (lib/newAlphabet.ts) */
+  effects: async (): Promise<{ data?: { winter?: WinterConfig; alphabet?: { newLatin: boolean } } } | null> => {
     const res = await fetch(`${BASE}/api/site/effects`, { headers: { "ngrok-skip-browser-warning": "true" } })
     return res.ok ? res.json() : null
   },

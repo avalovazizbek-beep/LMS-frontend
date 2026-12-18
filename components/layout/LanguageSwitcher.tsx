@@ -40,7 +40,9 @@ export function LanguageSwitcher({ buttonClassName, icon }: { buttonClassName?: 
       </button>
 
       {open && (
+        // Til nomlari (Qaraqalpaqsha, English…) yangi alifboga o'girilmaydi
         <div
+          data-no-translit
           className="absolute right-0 top-full mt-1 w-40 rounded-[8px] bg-white overflow-hidden z-50"
           style={{ border: "1px solid rgba(1,41,112,0.1)", boxShadow: "0px 4px 16px rgba(1,41,112,0.12)" }}
         >
