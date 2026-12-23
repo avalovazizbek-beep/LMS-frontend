@@ -53,7 +53,16 @@ function readOptions(children: ReactNode): SelectOption[] {
   return out
 }
 
-const fold = (v: string) => v.toLowerCase().replace(/[‘’ʻʼ`´']/g, "'")
+/** Qidiruv uchun bir xil ko'rinish: katta-kichik harf, apostrof va yangi alifbo
+    farq qilmasin — yozilayotganda "sh" o'zi "ş" ga aylanadi, bazada esa "SH" */
+export const foldSearch = (v: string) => v.toLowerCase()
+  .replace(/ş/g, "sh").replace(/ç/g, "ch").replace(/ö/g, "o").replace(/ğ/g, "g")
+  .replace(/[‘’ʻʼ`´']/g, "")
+/** Yozilgan har bir so'z matnda bormi (tartibi muhim emas) */
+export function matchesSearch(query: string, ...texts: string[]): boolean {
+  const hay = foldSearch(texts.join(" "))
+  return foldSearch(query).split(/\s+/).every((w) => hay.includes(w))
+}
 
 /** Filtr ichidagi tanlov. Avval brauzerning oddiy <select>i edi — Windows'da
     ochilgan ro'yxatda ismlar chap chetga yopishib chiqardi (uslub berib
@@ -77,8 +86,7 @@ export function FieldSelect({ value, onChange, children, disabled }: {
   const searchable = options.length > 8
 
   const visible = useMemo(() => {
-    const q = fold(query.trim())
-    return q ? options.filter((o) => fold(o.label).includes(q)) : options
+    return query.trim() ? options.filter((o) => matchesSearch(query.trim(), o.label)) : options
   }, [options, query])
 
   function place() {

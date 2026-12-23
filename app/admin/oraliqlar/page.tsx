@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { useSearchParams } from "next/navigation"
 import {
   RefreshCw, Search, Clock, CheckCircle2, AlertCircle, Lock, LockOpen, Users, ChevronDown, ChevronUp,
@@ -16,7 +17,7 @@ import { tr } from "@/lib/i18n/translations"
 import { motion, pageVariants } from "@/components/ui/motion"
 import { PersonAvatar } from "@/components/ui/PersonAvatar"
 import { ViolationChips } from "@/components/teaching/ViolationChips"
-import { TintStat, EmptyCard, PageHeader, Notice, type CssVars } from "@/components/admin/AdminUi"
+import { TintStat, EmptyCard, PageHeader, Notice, Field, FieldSelect, matchesSearch, type CssVars } from "@/components/admin/AdminUi"
 
 const NUM = { fontVariantNumeric: "tabular-nums" } as const
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -64,10 +65,95 @@ function toLocalInput(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 /** 2-qayta topshirish ruxsatining odatiy muddati: 3 kundan keyin, kun oxiri */
-function defaultUntil(now: number): string {
-  const d = new Date(now + 3 * DAY_MS)
+function defaultUntil(now: number, days = 3): string {
+  const d = new Date(now + days * DAY_MS)
   d.setHours(23, 59, 0, 0)
   return toLocalInput(d)
+}
+
+const QUICK_DAYS = [1, 3, 5, 7]
+
+/* "Qayta ochish" bosilganda: ruxsat qachongacha turishini admin shu yerda qo'yadi */
+function ReopenDialog({ exam, count, maxOpenDays, onClose, onConfirm }: {
+  exam: AdminExamListItem
+  count: number
+  maxOpenDays: number
+  onClose: () => void
+  onConfirm: (retakeUntil: string, reason: string) => Promise<void>
+}) {
+  const { t } = useLanguage()
+  const [openedAt] = useState(() => Date.now())
+  const [until, setUntil] = useState(() => defaultUntil(openedAt))
+  const [reason, setReason] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose() }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [busy, onClose])
+
+  async function confirm() {
+    const d = new Date(until)
+    if (!until || isNaN(d.getTime()) || d.getTime() <= openedAt) { setError(t("adminOraliq.req2.needUntil")); return }
+    setBusy(true)
+    setError(null)
+    try {
+      await onConfirm(d.toISOString(), reason.trim())
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common.error"))
+      setBusy(false)
+    }
+  }
+
+  // Portal .admin-shell ichiga: karta overflow-hidden, rang tokenlari shu yerda
+  return createPortal(
+    <div className="fixed inset-0 z-[5000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("adminOraliq.dlg.title")}
+      style={{ backgroundColor: "rgba(1,41,112,0.5)", backdropFilter: "blur(3px)" }} onClick={() => { if (!busy) onClose() }}>
+      <div className="adm-card flex max-h-[90dvh] w-full max-w-[480px] flex-col gap-4 overflow-y-auto p-5 sm:p-6" onClick={e => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-[var(--adm-text)]">{t("adminOraliq.dlg.title")}</h2>
+            <p className="mt-0.5 text-[13px] text-[var(--adm-muted)]">{exam.title} · {exam.groupName} · {exam.subjectName}</p>
+          </div>
+          <button type="button" onClick={onClose} disabled={busy} aria-label={t("common.close")}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--adm-grid)] text-[var(--adm-muted)]">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <p className="flex items-center gap-2 text-sm font-medium text-[var(--adm-text-2)]">
+          <Users className="h-4 w-4 text-[var(--adm-accent)]" /> {t("adminOraliq.dlg.count", { n: count })}
+        </p>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="reopen-until" className="text-[13px] font-semibold text-[var(--adm-text)]">{t("adminOraliq.dlg.until")}</label>
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_DAYS.map(d => (
+              <button key={d} type="button" onClick={() => setUntil(defaultUntil(openedAt, d))} data-active={until === defaultUntil(openedAt, d)}
+                className="adm-chip rounded-full px-3.5 py-1.5 text-[13px] font-medium">
+                {t("adminOraliq.dlg.days", { n: d })}
+              </button>
+            ))}
+          </div>
+          <input id="reopen-until" type="datetime-local" value={until} onChange={e => setUntil(e.target.value)}
+            min={toLocalInput(new Date(openedAt))} max={toLocalInput(new Date(openedAt + maxOpenDays * DAY_MS))}
+            className="adm-input h-11 w-full rounded-xl px-3 text-sm outline-none" style={NUM} />
+          <span className="text-[11px] text-[var(--adm-muted)]">{t("adminOraliq.dlg.untilHint", { n: maxOpenDays })}</span>
+        </div>
+        <input value={reason} onChange={e => setReason(e.target.value)} placeholder={t("adminOraliq.reasonPh")} aria-label={t("adminOraliq.reasonPh")}
+          className="adm-input h-11 w-full rounded-xl px-3 text-sm text-[var(--adm-text)] outline-none" />
+        {error && <Notice ok={false}><AlertCircle className="h-4 w-4 shrink-0" />{error}</Notice>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={onClose} disabled={busy} className="adm-btn-outline h-10 rounded-xl px-4 text-sm font-semibold">{t("common.cancel")}</button>
+          <button type="button" onClick={confirm} disabled={busy}
+            className="adm-btn-primary flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-60">
+            {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LockOpen className="h-4 w-4" />} {t("adminOraliq.dlg.confirm")}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.querySelector(".admin-shell") ?? document.body
+  )
 }
 
 /* Bitta nazorat bo'yicha guruhning to'liq ro'yxati: kim topshirdi, kim
@@ -76,10 +162,7 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
   const { t } = useLanguage()
   const { data, loading, error, refetch } = useApi(() => adminApi.oraliqStudents(exam.id), [exam.id])
   const [selected, setSelected] = useState<Set<number>>(new Set())
-  const [reason, setReason] = useState("")
-  const [openedAt] = useState(() => Date.now())
-  const [until, setUntil] = useState(() => defaultUntil(Date.now()))
-  const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
   const [revoking, setRevoking] = useState<number | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -108,32 +191,15 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
   // Hech kim belgilanmagan bo'lsa tugma topshirmaganlarning hammasiga ochadi (matnida soni bilan)
   const targetIds = selected.size > 0 ? [...selected] : direct ? absent.map(s => s.userId) : []
 
-  async function grant() {
+  /** Oynadan chaqiriladi; xato bo'lsa oynaning o'zida ko'rsatiladi */
+  async function grant(retakeUntil: string, reason: string) {
     const ids = targetIds
-    if (!ids.length) return
-    let retakeUntil: string | undefined
-    if (direct) {
-      const d = new Date(until)
-      if (!until || isNaN(d.getTime()) || d.getTime() <= openedAt) {
-        setMsg({ ok: false, text: t("adminOraliq.req2.needUntil") })
-        return
-      }
-      retakeUntil = d.toISOString()
-    }
-    setBusy(true)
-    setMsg(null)
-    try {
-      const res = await adminApi.grantRetake(exam.id, ids, reason.trim() || undefined, retakeUntil)
-      setMsg({ ok: true, text: res.message ?? t("adminOraliq.granted", { n: ids.length }) })
-      setSelected(new Set())
-      setReason("")
-      await refetch()
-      onChanged()
-    } catch (e) {
-      setMsg({ ok: false, text: e instanceof Error ? e.message : t("common.error") })
-    } finally {
-      setBusy(false)
-    }
+    const res = await adminApi.grantRetake(exam.id, ids, reason || undefined, retakeUntil)
+    setAsking(false)
+    setMsg({ ok: true, text: `${res.message ?? t("adminOraliq.granted", { n: ids.length })} · ${t("adminOraliq.req2.until", { date: fmt(retakeUntil) })}` })
+    setSelected(new Set())
+    await refetch()
+    onChanged()
   }
 
   async function revoke(studentUserId: number) {
@@ -205,28 +271,16 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
       )}
 
       {!byRequest && (selected.size > 0 || (direct && selectable.length > 0)) && (
-        <div className="flex flex-wrap items-center gap-2">
-          {direct && (
-            <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--adm-text-2)]">
-              <CalendarClock className="h-4 w-4 text-[var(--adm-accent)]" />
-              {t("adminOraliq.req2.untilLabel")}
-              <input type="datetime-local" value={until} onChange={e => setUntil(e.target.value)}
-                min={toLocalInput(new Date(openedAt))} max={toLocalInput(new Date(openedAt + maxOpenDays * DAY_MS))}
-                className="adm-input h-10 rounded-xl px-3 text-sm outline-none" style={NUM} />
-            </label>
-          )}
-          <label className="adm-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 sm:max-w-[360px]">
-            <input value={reason} onChange={e => setReason(e.target.value)} placeholder={t("adminOraliq.reasonPh")}
-              className="w-full bg-transparent text-sm text-[var(--adm-text)] outline-none placeholder:text-[var(--adm-muted)]" />
-          </label>
-          <button onClick={grant} disabled={busy || !targetIds.length}
-            className="adm-btn-primary flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60">
-            {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LockOpen className="h-4 w-4" />}
-            {selected.size === 0 && absent.length > 0
-              ? t("adminOraliq.grantAllAbsent", { n: absent.length })
-              : t("adminOraliq.grantSelected", { n: selected.size })}
-          </button>
-        </div>
+        <button onClick={() => { setMsg(null); setAsking(true) }} disabled={!targetIds.length}
+          className="adm-btn-primary flex h-10 items-center gap-2 self-start rounded-xl px-4 text-sm font-semibold disabled:opacity-60">
+          <LockOpen className="h-4 w-4" />
+          {selected.size === 0 && absent.length > 0
+            ? t("adminOraliq.grantAllAbsent", { n: absent.length })
+            : t("adminOraliq.grantSelected", { n: selected.size })}
+        </button>
+      )}
+      {asking && (
+        <ReopenDialog exam={exam} count={targetIds.length} maxOpenDays={maxOpenDays} onClose={() => setAsking(false)} onConfirm={grant} />
       )}
       {!byRequest && <p className="text-[11px] text-[var(--adm-muted)]">{t("adminOraliq.grantHint")}</p>}
 
@@ -294,7 +348,9 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
                   <td className="whitespace-nowrap px-3 py-2.5">
                     {s.retakeGranted ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="adm-pill" style={{ "--c": "var(--adm-accent)" } as CssVars}><LockOpen className="h-3 w-3" /> {t("adminOraliq.reopened")}</span>
+                        <span className="adm-pill" style={{ "--c": "var(--adm-accent)" } as CssVars}><LockOpen className="h-3 w-3" /> {t("adminOraliq.reopened")}
+                          {s.retakeUntil && <span style={NUM}>· {t("typeContentOq.reopen2.until", { date: fmt(s.retakeUntil) })}</span>}
+                        </span>
                         <button onClick={() => revoke(s.userId)} disabled={revoking === s.userId}
                           className="text-[11px] underline disabled:opacity-50" style={{ color: "var(--role-admin)" }}>
                           {revoking === s.userId ? "…" : t("adminOraliq.revoke")}
@@ -552,6 +608,16 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
 
 type Kind = "oraliq" | "yakuniy"
 type SlotFilter = "all" | "ON1" | "ON2" | "MI"
+type StateFilter = "all" | "open" | "closed" | "nobody" | "locked" | "reopened"
+/** Holat bo'limlari; "nobody" — muddati o'tgan va hech kim topshirmagan */
+const STATE_TABS: { key: StateFilter; labelKey: string; match: (e: AdminExamListItem) => boolean }[] = [
+  { key: "all", labelKey: "adminOraliq.slotAll", match: () => true },
+  { key: "open", labelKey: "adminOraliq.statOpen", match: e => examStatus(e) === "open" },
+  { key: "closed", labelKey: "adminOraliq.state.closed", match: e => examStatus(e) === "closed" },
+  { key: "nobody", labelKey: "adminOraliq.state.nobody", match: e => examStatus(e) === "closed" && e.submissionCount === 0 },
+  { key: "locked", labelKey: "adminOraliq.state.locked", match: e => examStatus(e) === "locked" },
+  { key: "reopened", labelKey: "adminOraliq.statGrants", match: e => e.grantCount > 0 },
+]
 const isMi = (e: AdminExamListItem) => e.controlType === "mustaqil"
 const PAGE_SIZE = 50
 
@@ -573,6 +639,7 @@ export default function AdminOraliqlar() {
   const [teacherFilter, setTeacherFilter] = useState("")
   const [groupFilter, setGroupFilter] = useState("")
   const [subjectFilter, setSubjectFilter] = useState("")
+  const [stateFilter, setStateFilter] = useState<StateFilter>("all")
   const [openId, setOpenId] = useState<number | null>(null)
   // Server endi hamma nazoratni qaytaradi (avval 300 ta bilan kesilardi) —
   // sahifa og'irlashmasin deb kartalar bo'lib-bo'lib chiziladi
@@ -593,19 +660,27 @@ export default function AdminOraliqlar() {
       .map(e => e.subjectName)), [exams, teacherFilter, groupFilter])
   const hasSelectFilter = !!(teacherFilter || groupFilter || subjectFilter)
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
+  // Holatdan boshqa hamma filtr — bo'lim tugmalaridagi sonlar shundan hisoblanadi
+  const matched = useMemo(() => {
+    const q = search.trim()
     return exams.filter(e =>
       (kind !== "oraliq" || slotFilter === "all" || (slotFilter === "MI" ? isMi(e) : e.slot === slotFilter)) &&
       (!teacherFilter || e.teacherName === teacherFilter) &&
       (!groupFilter || e.groupName === groupFilter) &&
       (!subjectFilter || e.subjectName === subjectFilter) &&
-      (!q || [e.title, e.groupName, e.subjectName, e.teacherName].some(v => v.toLowerCase().includes(q)))
+      (!q || matchesSearch(q, e.title, e.groupName, e.subjectName, e.teacherName))
     )
   }, [exams, search, slotFilter, kind, teacherFilter, groupFilter, subjectFilter])
+  const filtered = useMemo(() => {
+    const list = matched.filter(STATE_TABS.find(s => s.key === stateFilter)?.match ?? (() => true))
+    // Muddati o'tganlar: eng yaqinda tugagani yuqorida
+    return stateFilter === "closed" || stateFilter === "nobody"
+      ? list.sort((a, b) => new Date(b.deadline ?? 0).getTime() - new Date(a.deadline ?? 0).getTime())
+      : list
+  }, [matched, stateFilter])
 
   // Filtr o'zgarsa ro'yxat yana boshidan (50 ta) ko'rsatiladi
-  const filterKey = [search, slotFilter, kind, teacherFilter, groupFilter, subjectFilter].join("|")
+  const filterKey = [search, slotFilter, kind, teacherFilter, groupFilter, subjectFilter, stateFilter].join("|")
   const [shownFor, setShownFor] = useState(filterKey)
   if (shownFor !== filterKey) { setShownFor(filterKey); setShown(PAGE_SIZE) }
   const visible = filtered.slice(0, shown)
@@ -696,17 +771,26 @@ export default function AdminOraliqlar() {
         </label>
         <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3">
           {[
-            { value: teacherFilter, options: teacherOptions, all: t("adminOraliq.allTeachers"),
+            { value: teacherFilter, options: teacherOptions, all: t("adminOraliq.allTeachers"), icon: User, label: t("adminOraliq.pickTeacher"),
               set: (v: string) => { setTeacherFilter(v); setGroupFilter(""); setSubjectFilter("") } },
-            { value: groupFilter, options: groupOptions, all: t("adminOraliq.allGroups"),
+            { value: groupFilter, options: groupOptions, all: t("adminOraliq.allGroups"), icon: UsersRound, label: t("adminOraliq.pickGroup"),
               set: (v: string) => { setGroupFilter(v); setSubjectFilter("") } },
-            { value: subjectFilter, options: subjectOptions, all: t("adminOraliq.allSubjects"), set: setSubjectFilter },
+            { value: subjectFilter, options: subjectOptions, all: t("adminOraliq.allSubjects"), icon: BookOpen, label: t("adminOraliq.pickSubject"), set: setSubjectFilter },
           ].map(f => (
-            <select key={f.all} value={f.value} onChange={e => { f.set(e.target.value); setOpenId(null) }}
-              className="adm-input h-10 w-full rounded-xl px-3 text-sm text-[var(--adm-text)] outline-none">
-              <option value="">{f.all}</option>
-              {f.options.map(o => <option key={o} value={o}>{o}</option>)}
-            </select>
+            <Field key={f.all} icon={f.icon} label={f.label}>
+              <FieldSelect value={f.value} onChange={v => { f.set(v); setOpenId(null) }}>
+                <option value="">{f.all}</option>
+                {f.options.map(o => <option key={o} value={o}>{o}</option>)}
+              </FieldSelect>
+            </Field>
+          ))}
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-1.5">
+          {STATE_TABS.map(s => (
+            <button key={s.key} onClick={() => { setStateFilter(s.key); setOpenId(null) }} data-active={stateFilter === s.key}
+              className="adm-chip rounded-full px-3.5 py-1.5 text-[13px] font-medium">
+              {t(s.labelKey)} <span className="ml-1 opacity-70" style={NUM}>{matched.filter(s.match).length}</span>
+            </button>
           ))}
         </div>
         {hasSelectFilter && (

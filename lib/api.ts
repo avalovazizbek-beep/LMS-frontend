@@ -1610,6 +1610,8 @@ export interface AdminOraliqStudent {
   submittedAt: string | null
   passed: boolean
   retakeGranted: boolean
+  /** Ruxsat qachongacha (null — muddatsiz) */
+  retakeUntil?: string | null
   /** O'qituvchi so'rovida, admin tasdiqlashini kutmoqda */
   reopenPending?: boolean
   /** Jurnaldagi qiymat (0-100 foiz) va manbasi */
