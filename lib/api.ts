@@ -1646,12 +1646,10 @@ export interface AdminOraliqDetail {
 
 /* ── Oraliq / mustaqil ishni qayta ochish so'rovlari (2026-11-27) ──
    Muddatdan keyin 5 kun ichida o'qituvchi so'raydi, admin tasdiqlaydi;
-   5 kundan keyin qayta ochib bo'lmaydi; 10 kundan keyin — Arxivda. */
+   5 kundan keyin — 2-qayta topshirish (istalgan vaqtda, Arxivdan ham);
+   10 kundan keyin — Arxivda. */
 export const REOPEN_WINDOW_DAYS = 5
 export const ARCHIVE_AFTER_DAYS = 10
-/** 2-qayta topshirish (2026-12-18): 5 kundan keyin, muddatdan 30 kungacha
-    o'sha nazoratning o'zida — o'qituvchi so'raydi, admin muddat qo'yib tasdiqlaydi */
-export const SECOND_RETAKE_DAYS = 30
 
 export interface ReopenWindow {
   deadline: string | null
@@ -1659,11 +1657,9 @@ export interface ReopenWindow {
   closesAt: string | null
   /** Shu paytdan keyin Arxivda (muddat + 10 kun) */
   archiveAt: string | null
-  /** Shu paytgacha 2-qayta topshirishni so'rash mumkin (muddat + 30 kun); eski backendda yo'q */
-  secondClosesAt?: string | null
   ended: boolean
   open: boolean
-  /** 5 kunlik oyna yopilgan, 2-qayta topshirish hali mumkin */
+  /** 5 kunlik oyna yopilgan — 2-qayta topshirish mumkin (muddat cheklovisiz) */
   secondOpen?: boolean
   /** Hozir so'rash mumkin bo'lgan bosqich: 1, 2 yoki null */
   round?: 1 | 2 | null
@@ -1674,23 +1670,20 @@ export interface ReopenWindow {
 export function reopenWindowOf(deadline: string | null, now = Date.now()): ReopenWindow {
   const d = deadline ? new Date(deadline).getTime() : NaN
   if (!Number.isFinite(d)) {
-    return { deadline: null, closesAt: null, archiveAt: null, secondClosesAt: null, ended: false, open: true, secondOpen: false, round: 1, archived: false }
+    return { deadline: null, closesAt: null, archiveAt: null, ended: false, open: true, secondOpen: false, round: 1, archived: false }
   }
   const DAY = 24 * 60 * 60 * 1000
   const closes = d + REOPEN_WINDOW_DAYS * DAY
   const archive = d + ARCHIVE_AFTER_DAYS * DAY
-  const second = d + SECOND_RETAKE_DAYS * DAY
   const open = now <= closes
-  const secondOpen = !open && now <= second
   return {
     deadline: new Date(d).toISOString(),
     closesAt: new Date(closes).toISOString(),
     archiveAt: new Date(archive).toISOString(),
-    secondClosesAt: new Date(second).toISOString(),
     ended: now > d,
     open,
-    secondOpen,
-    round: open ? 1 : secondOpen ? 2 : null,
+    secondOpen: !open,
+    round: open ? 1 : 2,
     archived: now > archive,
   }
 }
@@ -1747,7 +1740,6 @@ export interface ReopenStudentRow {
 export interface ReopenInfo {
   window: ReopenWindow
   windowDays: number
-  secondDays?: number
   students: ReopenStudentRow[]
   requests: ReopenRequest[]
 }
@@ -3406,7 +3398,7 @@ export const adminApi = {
 
   /** O'qituvchilarning oraliq / mustaqil ishni qayta ochish so'rovlari */
   reopenRequests: (status: ReopenStatus | "all" = "pending") =>
-    get<{ success: boolean; data: ReopenRequest[]; pendingCount: number; windowDays: number; secondDays?: number; secondMaxOpenDays?: number }>(
+    get<{ success: boolean; data: ReopenRequest[]; pendingCount: number; windowDays: number; secondMaxOpenDays?: number }>(
       `/api/admin/reopen-requests?status=${encodeURIComponent(status)}`
     ),
 

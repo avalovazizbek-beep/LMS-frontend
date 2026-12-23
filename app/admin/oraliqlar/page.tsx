@@ -7,7 +7,7 @@ import {
   ClipboardList, UserX, X, BookOpen, UsersRound, User, CalendarClock, Hourglass, XCircle, Send, Info, RotateCcw, Loader2,
 } from "lucide-react"
 import {
-  adminApi, reopenWindowOf, REOPEN_WINDOW_DAYS, SECOND_RETAKE_DAYS,
+  adminApi, reopenWindowOf, REOPEN_WINDOW_DAYS,
   type AdminExamListItem, type AdminOraliqStudent, type PeriodSource, type ReopenRequest, type ReopenStatus,
 } from "@/lib/api"
 import { useApi } from "@/hooks/useApi"
@@ -308,7 +308,6 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
   const [actionError, setActionError] = useState<Record<number, string>>({})
   const [flash, setFlash] = useState<string | null>(null)
   const [windowDays, setWindowDays] = useState(REOPEN_WINDOW_DAYS)
-  const [secondDays, setSecondDays] = useState(SECOND_RETAKE_DAYS)
   const [secondMaxOpenDays, setSecondMaxOpenDays] = useState(30)
   const [now, setNow] = useState(() => Date.now())
   // 2-qayta topshirish: admin har so'rov uchun ruxsat muddatini tanlaydi (datetime-local)
@@ -322,7 +321,6 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
         setRows(res.data ?? [])
         onPendingCount(res.pendingCount ?? 0)
         setWindowDays(res.windowDays ?? REOPEN_WINDOW_DAYS)
-        setSecondDays(res.secondDays ?? SECOND_RETAKE_DAYS)
         setSecondMaxOpenDays(res.secondMaxOpenDays ?? 30)
         setNow(Date.now())
       })
@@ -365,7 +363,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
         <Info className="mt-px h-4 w-4 shrink-0 text-[var(--adm-accent)]" />
         <span>
           {t("adminOraliq.req.hint", { days: windowDays })}{" "}
-          {t("adminOraliq.req2.hint", { days: windowDays, second: secondDays })}
+          {t("adminOraliq.req2.hint", { days: windowDays })}
         </span>
       </div>
 
@@ -404,11 +402,11 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
             const acting = actingId === r.id
             const isMiReq = r.content.controlType === "mustaqil"
             const slot = r.content.kind === "ON1" || r.content.kind === "ON2" ? r.content.kind : null
-            // 2-qayta topshirish so'rovi muddatdan 30 kungacha tasdiqlanadi
+            // 2-qayta topshirish so'rovini istalgan vaqtda tasdiqlash mumkin
             const second = r.round === 2
-            const closesAt = second ? r.window.secondClosesAt ?? null : r.window.closesAt
+            const closesAt = second ? null : r.window.closesAt
             const left = leftUnits(closesAt, now)
-            const winOpen = closesAt ? new Date(closesAt).getTime() > now : !second
+            const winOpen = closesAt ? new Date(closesAt).getTime() > now : true
             const maxUntil = toLocalInput(new Date(now + secondMaxOpenDays * DAY_MS))
             const minUntil = toLocalInput(new Date(now + HOUR_MS))
             return (
@@ -433,7 +431,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--adm-muted)]">
                   <span style={NUM}>{t("adminOraliq.req.sentAt", { date: fmt(r.createdAt) })}</span>
-                  {r.status === "pending" && (winOpen ? (
+                  {r.status === "pending" && !second && (winOpen ? (
                     <span className="font-semibold" style={{ color: "var(--role-pending)" }}>
                       <Hourglass className="-mt-0.5 mr-1 inline h-3.5 w-3.5" />
                       {t(left.unit === "days" ? "adminOraliq.req.leftDays" : "adminOraliq.req.leftHours", { n: left.n })}
@@ -740,11 +738,9 @@ export default function AdminOraliqlar() {
                         {isScored(exam) && (() => {
                           const win = reopenWindowOf(exam.deadline, now)
                           if (!win.ended) return null
-                          if (!win.open && win.secondOpen) {
-                            const left2 = leftUnits(win.secondClosesAt ?? null, now)
-                            return <span className="font-semibold" style={{ color: "#7c3aed" }}><RotateCcw className="-mt-0.5 mr-1 inline h-3 w-3" />{t(left2.unit === "days" ? "adminOraliq.req2.leftDays" : "adminOraliq.req2.leftHours", { n: left2.n })}</span>
+                          if (!win.open) {
+                            return <span className="font-semibold" style={{ color: "#7c3aed" }}><RotateCcw className="-mt-0.5 mr-1 inline h-3 w-3" />{t("typeContentOq.reopen2.left")}</span>
                           }
-                          if (!win.open) return <span className="font-semibold" style={{ color: "var(--role-admin)" }}><Lock className="-mt-0.5 mr-1 inline h-3 w-3" />{t("adminOraliq.reopenClosed")}</span>
                           const left = leftUnits(win.closesAt, now)
                           return <span className="font-semibold" style={{ color: "var(--role-pending)" }}><Hourglass className="-mt-0.5 mr-1 inline h-3 w-3" />{t(left.unit === "days" ? "adminOraliq.reopenLeft" : "adminOraliq.reopenLeftHours", { n: left.n })}</span>
                         })()}
