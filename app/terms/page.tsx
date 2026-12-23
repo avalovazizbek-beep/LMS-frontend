@@ -2,7 +2,7 @@ import { PublicDoc, Section, MailLink } from "@/components/public/PublicDoc"
 
 export const metadata = {
   title: "Terms of Use",
-  description: "Terms of Use of the SamISI (SIES) Distance Learning System",
+  description: "Terms of Use of the SamISI Distance Learning System",
 }
 
 function English() {
@@ -11,7 +11,7 @@ function English() {
       <Section title="1. General">
         <p>
           These terms govern the use of the Distance Learning System at lms.sies.uz (the &quot;System&quot;), operated by
-          Samarkand Institute of Economics and Service (&quot;SamISI&quot;, &quot;SIES&quot;, &quot;we&quot;). By signing in to or using
+          Samarkand Institute of Economics and Service (&quot;SamISI&quot;, &quot;we&quot;). By signing in to or using
           the System you agree to these terms.
         </p>
       </Section>
@@ -48,7 +48,7 @@ function Uzbek() {
     <>
       <Section title="1. Umumiy qoidalar">
         <p>
-          Ushbu shartlar Samarqand Iqtisodiyot va Servis Instituti (&quot;SamISI&quot;, &quot;SIES&quot;, &quot;biz&quot;) tomonidan
+          Ushbu shartlar Samarqand Iqtisodiyot va Servis Instituti (&quot;SamISI&quot;, &quot;biz&quot;) tomonidan
           boshqariladigan Masofaviy Ta&apos;lim Tizimi (lms.sies.uz, &quot;Tizim&quot;)dan foydalanishga tegishli. Tizimga kirish
           yoki undan foydalanish orqali siz ushbu shartlarga rozilik bildirasiz.
         </p>

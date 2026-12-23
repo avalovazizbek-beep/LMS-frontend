@@ -110,7 +110,7 @@ function NotMasofaviyScreen({ variant = "notMasofaviy" }: { variant?: "notMasofa
         <div className="brand">
           <div className="brand-icon" />
           <div>
-            <strong>SIES</strong>
+            <strong>SamISI</strong>
             <span>{t("oauthCallback.brandSubtitle")}</span>
           </div>
         </div>
@@ -151,7 +151,7 @@ function NotMasofaviyScreen({ variant = "notMasofaviy" }: { variant?: "notMasofa
                 <div className="laptop-base" />
               </div>
 
-              <div className="mug">SIES</div>
+              <div className="mug">SamISI</div>
 
               <div className="plant">
                 <div className="leaf" />
@@ -436,7 +436,7 @@ function NotMasofaviyScreen({ variant = "notMasofaviy" }: { variant?: "notMasofa
           background: #1e315e;
           color: white;
           font-weight: 800;
-          font-size: 17px;
+          font-size: 16px;
           display: grid;
           place-items: center;
           z-index: 7;

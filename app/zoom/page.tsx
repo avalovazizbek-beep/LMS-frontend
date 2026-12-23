@@ -8,7 +8,7 @@ import { ZoomAddButton } from "@/components/public/ZoomAddButton"
 
 export const metadata = {
   title: "Add Zoom integration",
-  description: "Add the Zoom integration of the SamISI (SIES) Distance Learning System — for verified teachers and staff aged 18 or over",
+  description: "Add the Zoom integration of the SamISI Distance Learning System — for verified teachers and staff aged 18 or over",
 }
 
 const link = { color: "#0e58a8" }

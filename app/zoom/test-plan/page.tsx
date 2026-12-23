@@ -9,7 +9,7 @@ import { PublicDoc, Section, Step, MailLink } from "@/components/public/PublicDo
 
 export const metadata = {
   title: "Zoom integration — test plan",
-  description: "Step-by-step test plan for Zoom Marketplace reviewers of the SIES LMS Zoom integration",
+  description: "Step-by-step test plan for Zoom Marketplace reviewers of the SamISI LMS Zoom integration",
   robots: { index: false, follow: false },
 }
 
@@ -51,7 +51,7 @@ function English() {
     <>
       <Section title="1. App summary">
         <p>
-          SIES LMS is the distance learning system of Samarkand Institute of Economics and Service (lms.sies.uz). The Zoom
+          SamISI LMS is the distance learning system of Samarkand Institute of Economics and Service (lms.sies.uz). The Zoom
           integration lets a <b>teacher</b> connect their own Zoom account and create class meetings in it from the LMS
           Meeting page. Students of the class group then see the Zoom join link in the LMS. The app has no in-client
           (Zoom Apps SDK) surface; everything happens on lms.sies.uz.

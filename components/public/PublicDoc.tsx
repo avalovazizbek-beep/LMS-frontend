@@ -32,7 +32,7 @@ export function PublicDoc({
       <div className="mx-auto max-w-3xl px-5 py-14">
         <div className="flex items-start justify-between gap-4 mb-2">
           <p className="text-xs uppercase tracking-wide" style={{ color: "#7293b9", fontFamily: "var(--font-poppins)" }}>
-            {isEn ? "SamISI (SIES) Distance Learning System" : "SamISI (SIES) Masofaviy Ta'lim Tizimi"}
+            {isEn ? "SamISI Distance Learning System" : "SamISI Masofaviy Ta'lim Tizimi"}
           </p>
           {uz && <div className="flex shrink-0 rounded-[8px] overflow-hidden" style={{ border: "1px solid rgba(1,41,112,0.15)" }}>
             {(["en", "uz"] as const).map(code => (

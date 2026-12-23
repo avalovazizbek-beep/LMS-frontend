@@ -131,7 +131,7 @@ export default function LoginPage() {
       <footer className={styles.footer}>
         <span className={styles.footerLine} />
         <p className={styles.footerText}>
-          <span>SIES</span>
+          <span>SamISI</span>
           <span aria-hidden="true">•</span>
           <span>{t("login.footerEducation")}</span>
           <span aria-hidden="true">•</span>

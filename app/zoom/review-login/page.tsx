@@ -8,7 +8,7 @@ import { ZoomReviewLoginForm } from "@/components/public/ZoomReviewLoginForm"
 
 export const metadata = {
   title: "Zoom review — test account sign-in",
-  description: "Sign-in page for Zoom Marketplace reviewers of the SamISI (SIES) Distance Learning System",
+  description: "Sign-in page for Zoom Marketplace reviewers of the SamISI Distance Learning System",
   robots: { index: false, follow: false },
 }
 

@@ -2,7 +2,7 @@ import { PublicDoc, Section, Step } from "@/components/public/PublicDoc"
 
 export const metadata = {
   title: "Zoom integration — documentation",
-  description: "How to add, use and remove the Zoom integration of the SamISI (SIES) Distance Learning System",
+  description: "How to add, use and remove the Zoom integration of the SamISI Distance Learning System",
 }
 
 const support = <a href="/support" style={{ color: "#0e58a8" }}>support</a>

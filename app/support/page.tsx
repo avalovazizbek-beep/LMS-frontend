@@ -3,7 +3,7 @@ import { PublicDoc, Section, MailLink } from "@/components/public/PublicDoc"
 
 export const metadata = {
   title: "Support",
-  description: "Support for the SamISI (SIES) Distance Learning System and its Zoom integration",
+  description: "Support for the SamISI Distance Learning System and its Zoom integration",
 }
 
 function English() {

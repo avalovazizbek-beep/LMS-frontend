@@ -2,7 +2,7 @@ import { PublicDoc, Section, MailLink } from "@/components/public/PublicDoc"
 
 export const metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy of the SamISI (SIES) Distance Learning System and the SamISI LMS mobile app, including the Zoom integration",
+  description: "Privacy Policy of the SamISI Distance Learning System and the SamISI LMS mobile app, including the Zoom integration",
 }
 
 const UPDATED_EN = "Last updated: December 2, 2026"
@@ -16,7 +16,7 @@ function English() {
       <Section title="1. Who we are">
         <p>
           This Privacy Policy applies to the Distance Learning System at lms.sies.uz (the &quot;System&quot;), operated by
-          Samarkand Institute of Economics and Service (&quot;SamISI&quot;, &quot;SIES&quot;, &quot;we&quot;), Samarkand, Uzbekistan.
+          Samarkand Institute of Economics and Service (&quot;SamISI&quot;, &quot;we&quot;), Samarkand, Uzbekistan.
           Samarkand Institute of Economics and Service is the controller of the personal data described here. The System is
           used only by the institute&apos;s students, teachers and staff.
         </p>
@@ -93,7 +93,7 @@ function Uzbek() {
     <>
       <Section title="1. Biz kimmiz">
         <p>
-          Ushbu Maxfiylik siyosati Samarqand Iqtisodiyot va Servis Instituti (&quot;SamISI&quot;, &quot;SIES&quot;, &quot;biz&quot;, Samarqand,
+          Ushbu Maxfiylik siyosati Samarqand Iqtisodiyot va Servis Instituti (&quot;SamISI&quot;, &quot;biz&quot;, Samarqand,
           O&apos;zbekiston) tomonidan boshqariladigan Masofaviy Ta&apos;lim Tizimi (lms.sies.uz, &quot;Tizim&quot;) uchun amal qiladi. Bu yerda
           tasvirlangan shaxsga doir ma&apos;lumotlarning operatori — Samarqand Iqtisodiyot va Servis Instituti. Tizimdan faqat institut
           talabalari, o&apos;qituvchilari va xodimlari foydalanadi.

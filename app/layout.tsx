@@ -22,14 +22,14 @@ const SITE_URL = "https://lms.sies.uz"
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SamISI LMS — Masofaviy Ta'lim Tizimi (SIES)",
+    default: "SamISI LMS — Masofaviy Ta'lim Tizimi",
     template: "%s · SamISI LMS",
   },
   description:
-    "SamISI (Samarqand Iqtisodiyot va Servis Instituti, SIES) Masofaviy Ta'lim Tizimi — talabalar va o'qituvchilar uchun onlayn darslar, imtihonlar, davomat, baholash va meeting (LMS SIES, Masofaviy ta'lim SamISI).",
+    "SamISI (Samarqand Iqtisodiyot va Servis Instituti) Masofaviy Ta'lim Tizimi — talabalar va o'qituvchilar uchun onlayn darslar, imtihonlar, davomat, baholash va meeting (LMS SamISI, Masofaviy ta'lim SamISI).",
   keywords: [
-    "SamISI", "SIES", "LMS SIES", "LMS SamISI",
-    "masofaviy ta'lim SamISI", "masofaviy ta'lim SIES", "masofaviy ta'lim sies.uz",
+    "SamISI", "LMS SamISI",
+    "masofaviy ta'lim SamISI", "masofaviy ta'lim sies.uz",
     "masofaviy ta'lim", "LMS", "onlayn ta'lim", "Samarqand iqtisodiyot va servis instituti",
     "Samarqand", "talabalar", "o'qituvchilar",
   ],
@@ -41,15 +41,15 @@ export const metadata = {
     type: "website",
     locale: "uz_UZ",
     url: SITE_URL,
-    siteName: "SamISI LMS (SIES)",
-    title: "SamISI LMS — Masofaviy Ta'lim Tizimi (SIES)",
-    description: "Talabalar va o'qituvchilar uchun SamISI (SIES) onlayn masofaviy ta'lim platformasi.",
+    siteName: "SamISI LMS",
+    title: "SamISI LMS — Masofaviy Ta'lim Tizimi",
+    description: "Talabalar va o'qituvchilar uchun SamISI onlayn masofaviy ta'lim platformasi.",
     images: [{ url: "/logo.png" }],
   },
   twitter: {
     card: "summary",
-    title: "SamISI LMS — Masofaviy Ta'lim Tizimi (SIES)",
-    description: "Talabalar va o'qituvchilar uchun SamISI (SIES) onlayn masofaviy ta'lim platformasi.",
+    title: "SamISI LMS — Masofaviy Ta'lim Tizimi",
+    description: "Talabalar va o'qituvchilar uchun SamISI onlayn masofaviy ta'lim platformasi.",
     images: ["/logo.png"],
   },
 }
@@ -59,7 +59,7 @@ export const viewport = {
   initialScale: 1,
 }
 
-// Google'ga "SamISI", "SIES", "LMS SIES", "Masofaviy ta'lim SamISI" kabi
+// Google'ga "SamISI", "LMS SamISI", "Masofaviy ta'lim SamISI" kabi
 // turli qidiruv iboralari BITTA tashkilotga tegishli ekanini bildirish
 // uchun (alternateName) — brendlangan qidiruvlarda to'g'ri tanilish
 // ehtimolini oshiradi. E'tibor: bu birinchi o'ringa chiqishni KAFOLATLAMAYDI
@@ -70,8 +70,8 @@ const jsonLd = {
   "@type": "EducationalOrganization",
   name: "SamISI LMS",
   alternateName: [
-    "SIES", "SamISI", "LMS SIES", "LMS SamISI",
-    "Masofaviy ta'lim SamISI", "Masofaviy ta'lim SIES",
+    "SamISI", "LMS SamISI",
+    "Masofaviy ta'lim SamISI",
     "Samarqand iqtisodiyot va servis instituti",
   ],
   url: SITE_URL,
