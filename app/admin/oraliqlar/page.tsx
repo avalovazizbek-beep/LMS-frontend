@@ -402,7 +402,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
   const [windowDays, setWindowDays] = useState(REOPEN_WINDOW_DAYS)
   const [secondMaxOpenDays, setSecondMaxOpenDays] = useState(30)
   const [now, setNow] = useState(() => Date.now())
-  // 2-qayta topshirish: admin har so'rov uchun ruxsat muddatini tanlaydi (datetime-local)
+  // Admin har so'rov uchun ruxsat muddatini tanlaydi (datetime-local)
   const [untilById, setUntilById] = useState<Record<number, string>>({})
 
   const load = useCallback((s: ReopenStatus | "all") => {
@@ -423,9 +423,8 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
   useEffect(() => { load(status) }, [status, load])
 
   async function review(r: ReopenRequest, action: "approve" | "reject") {
-    const second = r.round === 2
     let retakeUntil: string | undefined
-    if (action === "approve" && second) {
+    if (action === "approve") {
       const raw = untilById[r.id] ?? defaultUntil(now)
       const d = new Date(raw)
       if (!raw || isNaN(d.getTime()) || d.getTime() <= Date.now()) {
@@ -548,7 +547,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
 
                 {r.status === "pending" ? (
                   <div className="flex flex-col gap-2">
-                    {second && winOpen && (
+                    {winOpen && (
                       <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--adm-text-2)]">
                         <CalendarClock className="h-4 w-4 text-[#7c3aed]" />
                         {t("adminOraliq.req2.untilLabel")}
@@ -591,7 +590,7 @@ function ReopenRequests({ onPendingCount }: { onPendingCount: (n: number) => voi
                   <div className="flex flex-col gap-1 text-xs text-[var(--adm-muted)]">
                     {r.reviewedAt && <span style={NUM}>{t("adminOraliq.req.reviewed", { name: r.reviewedByName ?? "—", date: fmt(r.reviewedAt) })}</span>}
                     {r.status === "approved" && <span style={{ color: "var(--adm-up)" }}>{t("adminOraliq.req.granted", { n: r.grantedCount })}</span>}
-                    {r.status === "approved" && second && r.retakeUntil && (
+                    {r.status === "approved" && r.retakeUntil && (
                       <span style={{ color: "#7c3aed", ...NUM }}>{t("adminOraliq.req2.until", { date: fmt(r.retakeUntil) })}</span>
                     )}
                     {r.adminNote && <span>{t("adminOraliq.req.adminNote", { note: r.adminNote })}</span>}

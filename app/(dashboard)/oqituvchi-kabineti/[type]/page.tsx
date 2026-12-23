@@ -1850,7 +1850,7 @@ function ReopenStatusPill({ req }: { req: ReopenRequest }) {
       <s.Icon className="w-3.5 h-3.5" />
       {second && <strong>{t("typeContentOq.reopen2.short")} ·</strong>}
       {t(`typeContentOq.reopen.status.${req.status}`, { n: req.grantedCount })}
-      {second && req.status === "approved" && req.retakeUntil && ` · ${t("typeContentOq.reopen2.until", { date: formatDateTime(req.retakeUntil) })}`}
+      {req.status === "approved" && req.retakeUntil && ` · ${t("typeContentOq.reopen2.until", { date: formatDateTime(req.retakeUntil) })}`}
     </span>
   )
 }

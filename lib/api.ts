@@ -3408,7 +3408,7 @@ export const adminApi = {
       `/api/admin/reopen-requests?status=${encodeURIComponent(status)}`
     ),
 
-  /** retakeUntil — 2-qayta topshirish so'rovini tasdiqlashda majburiy (ISO) */
+  /** retakeUntil (ISO) — tasdiqlashda: ruxsat shu paytgacha amal qiladi */
   reviewReopenRequest: (id: number, action: "approve" | "reject", note?: string, retakeUntil?: string) =>
     patch<MsgRes & { data?: { granted: number } }>(`/api/admin/reopen-requests/${id}`, { action, note, retakeUntil }),
 
