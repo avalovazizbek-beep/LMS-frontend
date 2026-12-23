@@ -51,11 +51,11 @@ export default function ImtihonTopshirish() {
   const topicReopened = content?.isReopened === true
   const openForMe = content?.status === "open" ||
     (content?.status === "closed" && (topicReopened || retakeGranted))
-  // 2-qayta topshirish ruxsati: admin qo'ygan muddatgacha amal qiladi
-  const secondRetakeNotice = content?.retakeGranted === true && content.retakeRound === 2 ? (
+  // Qayta topshirish ruxsati: admin qo'ygan muddatgacha amal qiladi
+  const secondRetakeNotice = content?.retakeGranted === true && (content.retakeRound === 2 || content.retakeUntil) ? (
     <div className="mt-4 px-4 py-3 rounded-[8px] text-sm" style={{ backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe" }}>
       <p style={{ color: "#5b21b6", fontFamily: "var(--font-poppins)", margin: 0 }}>
-        <strong>{t("scc.secondRetake")}</strong>
+        <strong>{t(content.retakeRound === 2 ? "scc.secondRetake" : "scc.retakeNoLimit")}</strong>
         {content.retakeUntil ? ` · ${t("scc.secondRetakeUntil", { date: formatUntil(content.retakeUntil) })}` : ""}
       </p>
     </div>

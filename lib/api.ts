@@ -1637,8 +1637,11 @@ export interface AdminOraliqDetail {
     questionCount: number
     isActive: boolean
   }
-  /** Oraliq / mustaqil ish: admin o'zi ochmaydi, o'qituvchi so'rovini tasdiqlaydi */
+  /** Oraliq / mustaqil ish: o'qituvchi so'rovi orqali ochiladi */
   reopenByRequest?: boolean
+  /** Muddati tugagan oraliq / mustaqil ish: admin o'zi ham ochadi (ruxsat muddati bilan) */
+  directReopen?: boolean
+  reopenMaxOpenDays?: number
   reopenWindow?: ReopenWindow
   requests?: ReopenRequest[]
   students: AdminOraliqStudent[]
@@ -3390,8 +3393,9 @@ export const adminApi = {
   oraliqStudents: (contentId: number | string) =>
     get<{ success: boolean; data: AdminOraliqDetail }>(`/api/admin/oraliq/${contentId}/students`),
 
-  grantRetake: (contentId: number | string, studentUserIds: number[], reason?: string) =>
-    post<MsgRes>(`/api/admin/content/${contentId}/retake-grants`, { studentUserIds, reason }),
+  /** retakeUntil (ISO) — oraliq / mustaqil ishda majburiy: ruxsat shu paytgacha */
+  grantRetake: (contentId: number | string, studentUserIds: number[], reason?: string, retakeUntil?: string) =>
+    post<MsgRes>(`/api/admin/content/${contentId}/retake-grants`, { studentUserIds, reason, retakeUntil }),
 
   revokeRetake: (contentId: number | string, studentUserId: number | string) =>
     del<MsgRes>(`/api/admin/content/${contentId}/retake-grants/${studentUserId}`),

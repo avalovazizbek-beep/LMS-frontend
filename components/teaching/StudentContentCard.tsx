@@ -223,12 +223,12 @@ export function StudentContentCard({ item, submittable = false, embedded = false
           )}
         </div>
 
-        {/* 2-qayta topshirish: o'sha nazoratning o'zida, admin qo'ygan muddatgacha */}
-        {item.retakeGranted === true && item.retakeRound === 2 && (
+        {/* Qayta topshirish: o'sha nazoratning o'zida, admin qo'ygan muddatgacha */}
+        {item.retakeGranted === true && (item.retakeRound === 2 || item.retakeUntil) && (
           <div className="flex items-start gap-2 px-3 py-2.5 rounded-[8px]" style={{ backgroundColor: "#f5f3ff", border: "1px solid #ddd6fe" }}>
             <RotateCcw className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#6d28d9" }} />
             <p className="text-xs" style={{ color: "#5b21b6", fontFamily: "var(--font-poppins)" }}>
-              <strong>{t("scc.secondRetake")}</strong>
+              <strong>{t(item.retakeRound === 2 ? "scc.secondRetake" : "scc.retakeNoLimit")}</strong>
               {item.retakeUntil ? ` · ${t("scc.secondRetakeUntil", { date: formatDateTime(item.retakeUntil) })}` : ""}
             </p>
           </div>

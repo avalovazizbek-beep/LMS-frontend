@@ -461,16 +461,16 @@ function ExamRow({ row, index, detailsOpen, formOpen, onToggle, onChanged, kindL
   const opensAt = ms(item.availableFrom)
   const isTest = item.type === "exam" && item.questionCount > 0
   const points = item.controlType === "oraliq" ? oraliqPoints(item) : item.gradePoints
-  // 2-qayta topshirish: muddat — admin qo'ygan ruxsat muddati (nazoratniki o'tib ketgan)
+  // Qayta topshirish: muddat — admin qo'ygan ruxsat muddati (nazoratniki o'tib ketgan)
   const secondRetake = item.retakeGranted === true && item.retakeRound === 2
-  const retakeUntil = secondRetake ? ms(item.retakeUntil) : null
+  const retakeUntil = item.retakeGranted === true ? ms(item.retakeUntil ?? null) : null
   const dueAt = retakeUntil ?? deadline
   const left = status === "todo" && dueAt != null ? timeLeft(dueAt) : null
   const file = status !== "upcoming" && !isTest ? taskFiles(item)[0] : undefined
 
   const dateLine = status === "upcoming" && opensAt != null
     ? t("examsBoard.opens", { date: dateTime(opensAt) })
-    : retakeUntil != null ? t("examsBoard.secondUntil", { date: dateTime(retakeUntil) })
+    : retakeUntil != null ? t(secondRetake ? "examsBoard.secondUntil" : "examsBoard.retakeUntil", { date: dateTime(retakeUntil) })
     : deadline != null ? t("examsBoard.deadline", { date: dateTime(deadline) }) : t("examsBoard.noDeadline")
 
   const primaryCls = "flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"

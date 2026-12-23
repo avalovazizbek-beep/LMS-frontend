@@ -77,15 +77,21 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
   const { data, loading, error, refetch } = useApi(() => adminApi.oraliqStudents(exam.id), [exam.id])
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [reason, setReason] = useState("")
+  const [openedAt] = useState(() => Date.now())
+  const [until, setUntil] = useState(() => defaultUntil(Date.now()))
   const [busy, setBusy] = useState(false)
   const [revoking, setRevoking] = useState<number | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const detail = data?.data ?? null
   const students: AdminOraliqStudent[] = useMemo(() => detail?.students ?? [], [detail])
-  // Oraliq / mustaqil ish: admin o'zi ochmaydi — faqat o'qituvchi so'rovini tasdiqlaydi
-  const byRequest = !!detail?.reopenByRequest
-  const selectable = byRequest ? [] : students.filter(s => !s.passed && !s.retakeGranted)
+  // Oraliq / mustaqil ish: muddati tugagan bo'lsa admin o'zi ham ochadi (ruxsat
+  // muddati bilan); tugamagan bo'lsa — faqat o'qituvchi so'rovi orqali
+  const direct = !!detail?.directReopen
+  const byRequest = !!detail?.reopenByRequest && !direct
+  const maxOpenDays = detail?.reopenMaxOpenDays ?? 30
+  const canReopen = (s: AdminOraliqStudent) => !byRequest && !s.passed && !s.retakeGranted && !(direct && s.reopenPending)
+  const selectable = students.filter(canReopen)
   const absent = selectable.filter(s => s.submittedAt === null)
   const slot = detail?.exam.slot ?? null
   const slotMax = slot ? (slot !== "YN" ? detail?.exam.gradePoints ?? null : null) ?? SLOT_MAX[slot] : null
@@ -99,13 +105,25 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
     })
   }
 
+  // Hech kim belgilanmagan bo'lsa tugma topshirmaganlarning hammasiga ochadi (matnida soni bilan)
+  const targetIds = selected.size > 0 ? [...selected] : direct ? absent.map(s => s.userId) : []
+
   async function grant() {
-    const ids = [...selected]
+    const ids = targetIds
     if (!ids.length) return
+    let retakeUntil: string | undefined
+    if (direct) {
+      const d = new Date(until)
+      if (!until || isNaN(d.getTime()) || d.getTime() <= openedAt) {
+        setMsg({ ok: false, text: t("adminOraliq.req2.needUntil") })
+        return
+      }
+      retakeUntil = d.toISOString()
+    }
     setBusy(true)
     setMsg(null)
     try {
-      const res = await adminApi.grantRetake(exam.id, ids, reason.trim() || undefined)
+      const res = await adminApi.grantRetake(exam.id, ids, reason.trim() || undefined, retakeUntil)
       setMsg({ ok: true, text: res.message ?? t("adminOraliq.granted", { n: ids.length }) })
       setSelected(new Set())
       setReason("")
@@ -179,16 +197,34 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
         </div>
       )}
 
-      {!byRequest && selected.size > 0 && (
+      {direct && selectable.length > 0 && (
+        <div className="adm-tint flex items-start gap-2.5 px-4 py-3 text-xs" style={{ "--c": "var(--adm-accent)", color: "var(--adm-text-2)" } as CssVars}>
+          <Info className="mt-px h-4 w-4 shrink-0 text-[var(--adm-accent)]" />
+          {t("adminOraliq.directHint")}
+        </div>
+      )}
+
+      {!byRequest && (selected.size > 0 || (direct && selectable.length > 0)) && (
         <div className="flex flex-wrap items-center gap-2">
+          {direct && (
+            <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--adm-text-2)]">
+              <CalendarClock className="h-4 w-4 text-[var(--adm-accent)]" />
+              {t("adminOraliq.req2.untilLabel")}
+              <input type="datetime-local" value={until} onChange={e => setUntil(e.target.value)}
+                min={toLocalInput(new Date(openedAt))} max={toLocalInput(new Date(openedAt + maxOpenDays * DAY_MS))}
+                className="adm-input h-10 rounded-xl px-3 text-sm outline-none" style={NUM} />
+            </label>
+          )}
           <label className="adm-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 sm:max-w-[360px]">
             <input value={reason} onChange={e => setReason(e.target.value)} placeholder={t("adminOraliq.reasonPh")}
               className="w-full bg-transparent text-sm text-[var(--adm-text)] outline-none placeholder:text-[var(--adm-muted)]" />
           </label>
-          <button onClick={grant} disabled={busy}
+          <button onClick={grant} disabled={busy || !targetIds.length}
             className="adm-btn-primary flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60">
             {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LockOpen className="h-4 w-4" />}
-            {t("adminOraliq.grantSelected", { n: selected.size })}
+            {selected.size === 0 && absent.length > 0
+              ? t("adminOraliq.grantAllAbsent", { n: absent.length })
+              : t("adminOraliq.grantSelected", { n: selected.size })}
           </button>
         </div>
       )}
@@ -209,7 +245,7 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
           </thead>
           <tbody>
             {students.map((s, i) => {
-              const canSelect = !byRequest && !s.passed && !s.retakeGranted
+              const canSelect = canReopen(s)
               const ball = slotMax != null && s.journalPct != null ? Math.round((Math.min(100, Math.max(0, s.journalPct)) * slotMax) / 100) : null
               return (
                 <tr key={s.userId} className="adm-hover-row" style={{ borderBottom: "1px solid var(--adm-border)" }}>
@@ -286,7 +322,7 @@ function OraliqStudents({ exam, onChanged }: { exam: AdminExamListItem; onChange
 }
 
 /* ── O'qituvchilarning qayta ochish so'rovlari (oraliq / mustaqil ish) ──
-   Admin o'zi ochmaydi: o'qituvchi talabalarni belgilab so'raydi, shu yerda
+   O'qituvchi talabalarni belgilab so'raydi, shu yerda
    tasdiqlanadi yoki rad etiladi. Muddatdan 5 kun o'tgach tasdiqlab bo'lmaydi. */
 const REQ_TABS: (ReopenStatus | "all")[] = ["pending", "approved", "rejected", "expired", "all"]
 const REQ_STYLE: Record<ReopenStatus, { color: string; icon: React.ElementType }> = {
