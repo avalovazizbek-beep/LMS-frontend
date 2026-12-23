@@ -1128,7 +1128,7 @@ export default function TeacherContentTypePage() {
   const [questionsFor, setQuestionsFor] = useState<TeacherContent | null>(null)
   const [copyFor, setCopyFor] = useState<TeacherContent | null>(null)
 
-  // Oraliq / mustaqil ish: muddatdan 5 kun keyin qayta ochib bo'lmaydi
+  // Oraliq / mustaqil ish: muddatdan 5 kun keyin — 2-qayta topshirish
   // (qizil), 10 kundan keyin "Arxiv"ga o'tadi — hech narsa o'chirilmaydi
   const [reopenFor, setReopenFor] = useState<TeacherContent | null>(null)
   const [listTab, setListTab] = useState<"current" | "archive">("current")
@@ -1813,7 +1813,7 @@ export default function TeacherContentTypePage() {
 /* ── Oraliq / mustaqil ishni qayta ochish (2026-11-27) ─────────────────
    Muddat tugagach 5 kun ichida o'qituvchi talabalarni belgilab adminga
    so'rov yuboradi, admin tasdiqlasa o'shalarga bir martalik ruxsat
-   ochiladi. 5 kundan keyin karta qizil — qayta ochib bo'lmaydi.
+   ochiladi. 5 kundan keyin — 2-qayta topshirish (istalgan vaqtda).
    10 kundan keyin karta "Arxiv" bo'limiga o'tadi. */
 const DAY_MS = 24 * 60 * 60 * 1000
 const HOUR_MS = 60 * 60 * 1000
