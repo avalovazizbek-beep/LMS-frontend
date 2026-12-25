@@ -41,3 +41,12 @@ html[data-winter="full"] [data-winter-lift="dodge"] {
     padding-right: 0;
   }
 }
+
+/* Qor dumalatish: qor ustida qo'l kursori, sudrash paytida hamma joyda "ushlagan" kursor */
+html[data-snow-grab="grab"] *:not(a, a *, button, button *, [role="button"]) {
+  cursor: grab;
+}
+html[data-snow-grab="grabbing"] * {
+  cursor: grabbing !important;
+  user-select: none;
+}

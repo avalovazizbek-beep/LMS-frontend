@@ -97,6 +97,38 @@
 .sparkle {
   animation: twinkle 2.6s ease-in-out infinite;
 }
+/* ── Qor dumalatish (SnowRoller) ─────────────────────────────────── */
+.roller {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 31;
+  pointer-events: none;
+}
+:global(.dark) .roller {
+  filter: brightness(0.92);
+}
+/* o'lchov uchun: qor balandligi, qorbobo eni va o'ng masofasi */
+.probe {
+  position: fixed;
+  right: var(--winter-man-right);
+  bottom: 0;
+  width: var(--winter-man);
+  height: var(--winter-ground);
+  visibility: hidden;
+  pointer-events: none;
+}
+.pop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 52% 97%;
+  animation: pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes pop {
+  0% { transform: scale(0.72, 0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
 @keyframes sway {
   0%, 100% { transform: rotate(-1.4deg); }
   50% { transform: rotate(1.6deg); }
@@ -119,12 +151,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sway, .arm, .head, .tail, .sparkle {
+  .sway, .arm, .head, .tail, .sparkle, .pop {
     animation: none;
   }
 }
 @media print {
-  .snow, .fir, .ground, .man {
+  .snow, .fir, .ground, .man, .roller {
     display: none;
   }
 }

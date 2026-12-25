@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { getWinter, getWinterPaused, getWinterUserOff, loadWinter, restoreWinter, subscribeWinter, syncWinterOwner } from "@/lib/winter"
 import { SnowCanvas } from "./SnowCanvas"
+import { SnowmanParts } from "./SnowmanParts"
+import { SnowRoller } from "./SnowRoller"
 import styles from "./winter.module.css"
 import "./winter-page.css"
 
 /* Qishki bezak: qor yog'ishi, burchaklarda archa shoxlari, pastda qor uyumi va
    qo'l silkitayotgan qorbobo. Hammasi pointer-events: none — tugmalarga xalaqit
-   bermaydi. Admin → Sozlamalar → "Qor yog'ishi" dan boshqariladi. */
+   bermaydi. Pastdagi qorni sudrab dumaloq va qorbobo yasash — SnowRoller. Admin → Sozlamalar → "Qor yog'ishi" dan boshqariladi. */
 
 /** "full" — kabinetlar, "login" — kirish sahifasi, null — bezaksiz */
 function sceneFor(pathname: string): "full" | "login" | null {
@@ -56,20 +58,9 @@ function Snowman() {
     }
   }, [])
 
-  const part = (name: string, cls: string) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/winter/snowman-${name}.svg`} alt="" draggable={false} className={`${styles.part} ${cls}`} />
-  )
   return (
     <div ref={ref} aria-hidden className={`${styles.man} ${away ? styles.away : ""}`}>
-      {part("sparkle", styles.sparkle)}
-      <div className={styles.sway}>
-        {part("arm", styles.arm)}
-        {part("body", "")}
-        {part("head", styles.head)}
-        {part("band", "")}
-        {part("tail", styles.tail)}
-      </div>
+      <SnowmanParts />
     </div>
   )
 }
@@ -120,6 +111,7 @@ export default function WinterScene() {
         <>
           <div aria-hidden className={styles.ground} />
           <Snowman />
+          <SnowRoller />
         </>
       )}
       {!reduced && !userOff && <SnowCanvas speed={config.speed} dark={resolvedTheme === "dark"} className={styles.snow} />}
