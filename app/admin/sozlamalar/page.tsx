@@ -9,6 +9,7 @@ import {
 import { adminApi, type CertificateTopicPart } from "@/lib/api"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { CertificatePreview, CertificateModal, downloadCertificatePdf } from "@/components/teaching/TeacherCertificate"
+import { TelegramAdminsSection } from "@/components/admin/TelegramAdminsSection"
 import { AssistantAccessSection } from "@/components/admin/AssistantAccessSection"
 import { WinterSettingsCard } from "@/components/admin/WinterSettingsCard"
 import { AlphabetSettingsCard } from "@/components/admin/AlphabetSettingsCard"
@@ -477,9 +478,11 @@ export default function AdminSozlamalar() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium" style={{ color: "#0b2a8a", ...font }}>{t("adminSozlamalar.tg.token")}</label>
-                <input type="password" autoComplete="off" value={tgToken} onChange={e => setTgToken(e.target.value)}
+                {/* type="password" emas: brauzer buni login oynasi deb o'ylab, saqlangan
+                    loginni tepadagi qidiruvga yozib qo'yardi. Nuqtalar — CSS bilan. */}
+                <input type="text" name="telegram-bot-token" autoComplete="off" spellCheck={false} data-no-translit value={tgToken} onChange={e => setTgToken(e.target.value)}
                   placeholder={t("adminSozlamalar.tg.tokenPh")}
-                  className="w-full px-3 h-10 text-sm rounded-[10px] outline-none" style={inputStyle} />
+                  className="w-full px-3 h-10 text-sm rounded-[10px] outline-none" style={{ ...inputStyle, ...(tgToken ? { WebkitTextSecurity: "disc" } as React.CSSProperties : {}) }} />
                 <span className="text-xs leading-5" style={{ color: settings.telegram_bot_token_source === "none" ? "#b91c1c" : "#5d7393", ...font }}>
                   {settings.telegram_bot_token_source === "settings"
                     ? t("adminSozlamalar.tg.tokenSaved", { hint: settings.telegram_bot_token_hint ?? "" })
@@ -541,6 +544,9 @@ export default function AdminSozlamalar() {
                 : <span className="text-xs" style={{ color: "#5d7393", ...font }}>{t("adminSozlamalar.tg.testHint")}</span>}
             </div>
           </SettingCard>
+
+          {/* Bot adminlari: so'rovnoma hisoboti kimning shaxsiy chatiga boradi — o'z API'si bor */}
+          <TelegramAdminsSection />
 
           {/* O'qituvchi yordamchisi (AI): kimga ko'rinishi — o'z API'si bor, "Saqlash" tugmasiga bog'liq emas */}
           <AssistantAccessSection />

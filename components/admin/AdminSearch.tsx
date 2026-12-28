@@ -77,6 +77,8 @@ export function AdminSearch({ items }: { items: AdminSearchItem[] }) {
         <input
           ref={inputRef}
           type="search"
+          name="admin-search"
+          autoComplete="off"
           value={query}
           onChange={e => { setQuery(e.target.value); setCursor(0); setOpen(true) }}
           onFocus={() => setOpen(true)}

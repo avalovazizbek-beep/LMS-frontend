@@ -3187,6 +3187,9 @@ export interface AdminTopicRow {
   assignmentId: number | null
 }
 
+/** Telegram botda /start bosgan odam */
+export interface TelegramPerson { id: string; name: string; username: string | null; isAdmin: boolean; lastSeenAt: string | null }
+
 export const adminApi = {
   check: () => get<{ isAdmin: boolean; name: string; role: string; hemisRoles: string[]; lmsRole: string; viewableModules?: AdminModule[] }>("/api/admin/check"),
 
@@ -3219,6 +3222,9 @@ export const adminApi = {
   getSettings: () => get<{ data: Record<string, string> }>("/api/admin/settings"),
   saveSettings: (settings: Record<string, unknown>) => put<MsgRes>("/api/admin/settings", settings),
   testTelegram: (body: { botToken?: string; chatId?: string }) => post<MsgRes>("/api/admin/settings/telegram-test", body),
+  telegramPeople: () =>
+    get<{ success: boolean; data: { running: boolean; botUsername: string | null; people: TelegramPerson[] } }>("/api/admin/settings/telegram-people"),
+  setTelegramAdmin: (chatId: string, isAdmin: boolean) => put<MsgRes>(`/api/admin/settings/telegram-people/${encodeURIComponent(chatId)}`, { isAdmin }),
   findTelegramChats: (body: { botToken?: string }) =>
     post<{ success: boolean; data: { botUsername: string | null; chats: { id: string; title: string; type: string }[] } }>("/api/admin/settings/telegram-chats", body),
 
