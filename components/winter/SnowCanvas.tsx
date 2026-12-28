@@ -1,10 +1,12 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { watchTilt } from "@/lib/tilt"
 
 /* Yog'ayotgan qor. Parcha va nuqtalar oldindan kichik rasmga (sprite) chiziladi,
    har kadrda faqat joyi o'zgaradi. Kunduzgi rejimda sahifa oq — shuning uchun oq
-   parcha atrofida havorang hoshiya bor; tunda o'zi nur sochadi. */
+   parcha atrofida havorang hoshiya bor; tunda o'zi nur sochadi.
+   Telefonda giroskop bor: telefon qayoqqa qiyshaysa, qor o'sha tomonga yog'adi. */
 
 const CRYSTALS = 5
 const SPRITE = 112
@@ -115,12 +117,21 @@ interface Flake {
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
-function makeFlake(w: number, h: number, anywhere: boolean): Flake {
+/** dx, dy — qor yo'nalishi: yangi parcha shamol keladigan chetdan kiradi */
+function makeFlake(w: number, h: number, anywhere: boolean, dx = 0, dy = 1): Flake {
   const depth = Math.random()
   const crystal = Math.random() < 0.56 ? Math.floor(Math.random() * CRYSTALS) : -1
-  const size = crystal >= 0 ? rnd(13, 18) + depth * 15 : rnd(5, 8) + depth * 7
+  const size = (crystal >= 0 ? rnd(13, 18) + depth * 15 : rnd(5, 8) + depth * 7) * (w < 640 ? 0.68 : 0.78)
+  let x = rnd(-20, w + 20), y = anywhere ? rnd(-40, h) : rnd(-60, -30)
+  if (!anywhere) {
+    const side = Math.abs(dx) * h
+    if (Math.random() * (side + Math.abs(dy) * w) < side) {
+      x = dx > 0 ? -rnd(30, 60) : w + rnd(30, 60)
+      y = rnd(-20, h + 20)
+    } else if (dy < 0) y = h + rnd(30, 60)
+  }
   return {
-    x: rnd(-20, w + 20), y: anywhere ? rnd(-40, h) : rnd(-60, -30), size, crystal,
+    x, y, size, crystal,
     fall: 34 + depth * 46 + rnd(-6, 6),
     sway: rnd(10, 34), swayRate: rnd(0.5, 1.25), phase: rnd(0, 6.28),
     angle: rnd(0, 6.28), spin: rnd(-0.9, 0.9), twinkle: rnd(1.4, 3.2),
@@ -159,6 +170,10 @@ export function SnowCanvas({ speed, dark, className }: { speed: number; dark: bo
     resize()
     window.addEventListener("resize", resize)
 
+    // Qor yo'nalishi: maqsad (giroskopdan) va unga silliq yaqinlashadigan hozirgi qiymat
+    let goalX = 0, goalY = 1, dirX = 0, dirY = 1
+    const stopTilt = watchTilt((x, y) => { goalX = x; goalY = y })
+
     let raf = 0, last = performance.now(), slow = 0, frames = 0, time = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
@@ -179,21 +194,30 @@ export function SnowCanvas({ speed, dark, className }: { speed: number; dark: bo
       }
       const k = speedFactor(speedRef.current)
       time += dt * (0.55 + 0.45 * k)
+      const ease = 1 - Math.exp(-dt * 3.5)
+      dirX += (goalX - dirX) * ease
+      dirY += (goalY - dirY) * ease
       g.setTransform(scale, 0, 0, scale, 0, 0)
       g.clearRect(0, 0, w, h)
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i]
-        f.y += f.fall * k * dt
+        f.x += f.fall * k * dt * dirX
+        f.y += f.fall * k * dt * dirY
         f.angle += f.spin * dt * (0.5 + 0.5 * k)
-        if (f.y > h + 30) { flakes[i] = makeFlake(w, h, false); continue }
+        if ((f.y > h + 30 && dirY > 0) || (f.y < -62 && dirY < 0) || (f.x > w + 62 && dirX > 0) || (f.x < -62 && dirX < 0)) {
+          flakes[i] = makeFlake(w, h, false, dirX, dirY)
+          continue
+        }
         // O'ynab tushish: ikki xil tebranish qo'shilib, yo'li hech qachon takrorlanmaydi
-        const x = f.x + Math.sin(time * f.swayRate + f.phase) * f.sway + Math.sin(time * f.swayRate * 2.3 + f.phase * 1.7) * f.sway * 0.28
+        // (tebranish har doim yog'ish yo'nalishiga ko'ndalang)
+        const sway = Math.sin(time * f.swayRate + f.phase) * f.sway + Math.sin(time * f.swayRate * 2.3 + f.phase * 1.7) * f.sway * 0.28
+        const x = f.x + sway * dirY, y = f.y - sway * dirX
         g.globalAlpha = 0.84 + 0.16 * Math.sin(time * f.twinkle + f.phase)
         const half = f.size / 2
         if (f.crystal < 0) {
-          g.drawImage(sprites.dot, x - half, f.y - half, f.size, f.size)
+          g.drawImage(sprites.dot, x - half, y - half, f.size, f.size)
         } else {
-          g.setTransform(scale * Math.cos(f.angle), scale * Math.sin(f.angle), -scale * Math.sin(f.angle), scale * Math.cos(f.angle), x * scale, f.y * scale)
+          g.setTransform(scale * Math.cos(f.angle), scale * Math.sin(f.angle), -scale * Math.sin(f.angle), scale * Math.cos(f.angle), x * scale, y * scale)
           g.drawImage(sprites.crystals[f.crystal], -half, -half, f.size, f.size)
           g.setTransform(scale, 0, 0, scale, 0, 0)
         }
@@ -201,7 +225,7 @@ export function SnowCanvas({ speed, dark, className }: { speed: number; dark: bo
         if (shine > 0) {
           const s = f.size * (f.crystal < 0 ? 2.2 : 1.35) * (0.4 + 0.6 * shine)
           g.globalAlpha = shine
-          g.drawImage(sprites.glint, x - s / 2, f.y - s / 2, s, s)
+          g.drawImage(sprites.glint, x - s / 2, y - s / 2, s, s)
         }
       }
       g.globalAlpha = 1
@@ -209,6 +233,7 @@ export function SnowCanvas({ speed, dark, className }: { speed: number; dark: bo
     raf = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf)
+      stopTilt()
       window.removeEventListener("resize", resize)
     }
   }, [dark])

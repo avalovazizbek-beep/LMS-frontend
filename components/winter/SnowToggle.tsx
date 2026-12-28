@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { Snowflake } from "lucide-react"
 import { getWinter, getWinterUserOff, setWinterUserOff, subscribeWinter } from "@/lib/winter"
+import { askTilt } from "@/lib/tilt"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 
 /* Yuqori paneldagi tugma: foydalanuvchi qor yog'ishini o'zi uchun to'xtatadi yoki qayta yoqadi.
@@ -20,7 +21,7 @@ export function SnowToggle() {
       aria-label={label}
       aria-pressed={!off}
       title={label}
-      onClick={() => setWinterUserOff(!off)}
+      onClick={() => { if (off) askTilt(); setWinterUserOff(!off) }}
       className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--lms-border)] bg-[var(--lms-cell)] text-[var(--lms-primary)] transition-colors hover:bg-[var(--lms-bg)]"
     >
       <Snowflake className={`h-4.5 w-4.5 ${off ? "opacity-45" : "text-sky-500"}`} />
