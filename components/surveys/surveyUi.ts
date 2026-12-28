@@ -1,8 +1,27 @@
-import type { SurveyQuestionType, SurveyState } from "@/lib/api"
+import type { StoredSurveyQuestion, SurveyAnswerValue, SurveyQuestionType, SurveyState } from "@/lib/api"
 
 /* So'rovnomalar moduli uchun umumiy matn va formatlash yordamchilari.
    Interfeys o'zbek tilida (modul talabi). Sana — Intl'siz: Chrome'da
    uz-Latn uchun lokal ma'lumot yo'q ("2026 M10 14" chiqib qoladi). */
+
+/** Hozirgi javoblarga ko'ra ko'rinadigan savollar. Yashirin savolga bog'langan
+ *  savol ham yashirin — backend (buildAnswerRows) ham xuddi shunday hisoblaydi. */
+export function visibleQuestions(questions: StoredSurveyQuestion[], answers: Record<number, SurveyAnswerValue | undefined>): StoredSurveyQuestion[] {
+  const shown = new Set<number>()
+  return questions.filter((q) => {
+    if (q.showIf) {
+      const parent = questions[q.showIf.question]
+      if (!parent || !shown.has(parent.id)) return false
+      const a = answers[parent.id]
+      const ok = parent.type === "yesno"
+        ? a?.value === q.showIf.value
+        : !!a?.optionIds?.includes(parent.options[q.showIf.value]?.id ?? -1)
+      if (!ok) return false
+    }
+    shown.add(q.id)
+    return true
+  })
+}
 
 const pad = (n: number) => String(n).padStart(2, "0")
 

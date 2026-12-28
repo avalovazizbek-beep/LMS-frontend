@@ -14,7 +14,7 @@ import {
 import { PageHeader, Notice, type CssVars } from "@/components/admin/AdminUi"
 import { Modal } from "@/components/ui/Modal"
 import { AudiencePicker, emptyRule } from "@/components/surveys/AudiencePicker"
-import { QuestionBuilder, newKey, newQuestion, type EditorQuestion } from "@/components/surveys/QuestionBuilder"
+import { QuestionBuilder, newQuestion, resolveCondition, toEditorQuestions, type EditorQuestion } from "@/components/surveys/QuestionBuilder"
 import { SurveyFill } from "@/components/surveys/SurveyFill"
 import { STATE_LABEL, STATE_COLOR, toLocalInput, fromLocalInput, setFlash, takeFlash } from "@/components/surveys/surveyUi"
 
@@ -52,6 +52,11 @@ function defaultForm(): FormState {
   }
 }
 
+const showIfOf = (questions: EditorQuestion[], i: number) => {
+  const c = resolveCondition(questions, i)
+  return c === "broken" ? null : c
+}
+
 function toPayload(f: FormState, publish: boolean): SurveyPayload {
   return {
     title: f.title.trim(),
@@ -64,13 +69,14 @@ function toPayload(f: FormState, publish: boolean): SurveyPayload {
     estimatedMinutes: f.estimatedMinutes.trim() ? Number(f.estimatedMinutes) : null,
     reminderIntervalDays: f.reminderIntervalDays,
     targets: f.targets,
-    questions: f.questions.map((q) => ({
+    questions: f.questions.map((q, i) => ({
       ...(q.id ? { id: q.id } : {}),
       type: q.type,
       text: q.text.trim(),
       required: q.required,
       scaleMax: q.scaleMax,
       allowOther: q.allowOther,
+      showIf: showIfOf(f.questions, i),
       options: q.options.map((o) => ({ ...(o.id ? { id: o.id } : {}), text: o.text.trim() })).filter((o) => o.text),
     })),
     publish,
@@ -92,6 +98,7 @@ function validate(f: FormState, publish: boolean): string[] {
   }
   f.questions.forEach((q, i) => {
     if (!q.text.trim()) errors.push(`${i + 1}-savol matni bo'sh`)
+    if (resolveCondition(f.questions, i) === "broken") errors.push(`${i + 1}-savol: «Qachon ko'rinsin» shartini qayta tanlang`)
     if (q.type === "single" || q.type === "multiple") {
       const texts = q.options.map((o) => o.text.trim().toLowerCase()).filter(Boolean)
       if (texts.length < 2) errors.push(`${i + 1}-savol: kamida 2 ta variant kiriting`)
@@ -173,7 +180,7 @@ export default function SurveyEditorPage() {
           estimatedMinutes: d.estimatedMinutes ? String(d.estimatedMinutes) : "",
           reminderIntervalDays: d.reminderIntervalDays,
           targets: d.targets.length ? d.targets : [emptyRule("student")],
-          questions: d.questions.map((q) => ({ ...q, key: newKey(), options: q.options.map((o) => ({ ...o, key: newKey() })) })),
+          questions: toEditorQuestions(d.questions),
         }
         setForm(f)
         setInitialSnap(JSON.stringify(f))
@@ -201,8 +208,9 @@ export default function SurveyEditorPage() {
   const published = meta?.status === "published"
   const autoMinutes = Math.max(1, Math.ceil((form?.questions.length ?? 0) * 0.5))
 
-  const previewQuestions: StoredSurveyQuestion[] = useMemo(() => (form?.questions ?? []).map((q, i) => ({
+  const previewQuestions: StoredSurveyQuestion[] = useMemo(() => (form?.questions ?? []).map((q, i, all) => ({
     ...q,
+    showIf: showIfOf(all, i),
     id: i + 1,
     text: q.text || `${i + 1}-savol`,
     options: q.options.filter((o) => o.text.trim()).map((o, j) => ({ id: (i + 1) * 1000 + j + 1, text: o.text })),
@@ -386,7 +394,7 @@ export default function SurveyEditorPage() {
         <AudiencePicker rules={form.targets} onChange={(r) => set("targets", r)} options={options} scopeNote={scopeNote} />
       </Section>
 
-      <Section icon={ListOrdered} title={`Savollar (${form.questions.length})`} hint="Savol turini tanlang, matn va variantlarni kiriting. Tartibni strelkalar bilan o'zgartiring">
+      <Section icon={ListOrdered} title={`Savollar (${form.questions.length})`} hint="Savol turini tanlang, matn va variantlarni kiriting. Tartibni strelkalar bilan o'zgartiring. «Ha / Yo'q» yoki bitta javobli savoldan keyingi savolda «Qachon ko'rinsin» ni tanlab, uni faqat kerakli javobni berganlarga ko'rsatish mumkin">
         <QuestionBuilder questions={form.questions} onChange={(q) => set("questions", q)} locked={locked} />
       </Section>
 

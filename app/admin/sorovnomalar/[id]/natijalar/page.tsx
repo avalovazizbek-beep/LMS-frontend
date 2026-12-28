@@ -55,6 +55,7 @@ function QuestionResultCard({ q, index }: { q: SurveyQuestionResult; index: numb
           <p className="whitespace-pre-wrap break-words text-[15px] font-semibold text-[var(--adm-text)]">{q.text}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--adm-muted)]">
             <span className="inline-flex items-center gap-1"><Icon className="h-3.5 w-3.5" /> {QUESTION_TYPE_LABEL[q.type]}</span>
+            {q.showIfText && <span>Faqat {q.showIfText}</span>}
             <span style={NUM}>{q.answered} ta javob</span>
             {q.skipped > 0 && <span style={NUM}>{q.skipped} ta o&apos;tkazib yuborgan</span>}
           </div>

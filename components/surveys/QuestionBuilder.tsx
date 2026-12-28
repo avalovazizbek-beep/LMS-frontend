@@ -1,7 +1,7 @@
 "use client"
 
-import { ArrowUp, ArrowDown, Copy, Trash2, Plus, X, CircleDot, SquareCheck, AlignLeft, Gauge, ToggleLeft, Star, Lock } from "lucide-react"
-import type { SurveyQuestion, SurveyQuestionType } from "@/lib/api"
+import { ArrowUp, ArrowDown, Copy, GitBranch, Trash2, Plus, X, CircleDot, SquareCheck, AlignLeft, Gauge, ToggleLeft, Star, Lock } from "lucide-react"
+import type { SurveyQuestion, SurveyQuestionType, SurveyShowIf } from "@/lib/api"
 import type { CssVars } from "@/components/admin/AdminUi"
 import { QUESTION_TYPE_LABEL, QUESTION_TYPE_HINT } from "./surveyUi"
 
@@ -10,10 +10,82 @@ import { QUESTION_TYPE_LABEL, QUESTION_TYPE_HINT } from "./surveyUi"
    (savol/variant qo'shish, o'chirish, tur va tartibni o'zgartirish yopiq). */
 
 export type EditorOption = { id?: number; text: string; key: string }
-export type EditorQuestion = Omit<SurveyQuestion, "options"> & { key: string; options: EditorOption[] }
+/** Shart tahrirda kalitlar bilan turadi — savol surilganda bog'lanish buzilmasin.
+ *  answer: "1"/"0" (ha/yo'q) yoki variant kaliti. */
+export type EditorCondition = { question: string; answer: string }
+export type EditorQuestion = Omit<SurveyQuestion, "options" | "showIf"> & { key: string; options: EditorOption[]; showIf: EditorCondition | null }
 
 let seq = 0
 export const newKey = () => `k${Date.now().toString(36)}${(seq++).toString(36)}`
+
+/** Bazadagi savollar → tahrir ko'rinishi */
+export function toEditorQuestions(stored: SurveyQuestion[]): EditorQuestion[] {
+  const list = stored.map((q) => ({ ...q, key: newKey(), options: q.options.map((o) => ({ ...o, key: newKey() })) }))
+  return list.map((q) => {
+    const parent = q.showIf ? list[q.showIf.question] : undefined
+    const answer = !q.showIf || !parent ? undefined : parent.type === "yesno" ? String(q.showIf.value) : parent.options[q.showIf.value]?.key
+    return { ...q, showIf: parent && answer !== undefined ? { question: parent.key, answer } : null }
+  })
+}
+
+/** Tahrirdagi shart → tartib raqamlari. "broken" — bog'langan savol o'chirilgan,
+ *  pastga tushib qolgan, turi o'zgargan yoki varianti yo'q. */
+export function resolveCondition(questions: EditorQuestion[], index: number): SurveyShowIf | "broken" | null {
+  const c = questions[index].showIf
+  if (!c) return null
+  const at = questions.findIndex((q) => q.key === c.question)
+  if (at < 0 || at >= index) return "broken"
+  const parent = questions[at]
+  if (parent.type === "yesno") return c.answer === "1" || c.answer === "0" ? { question: at, value: Number(c.answer) } : "broken"
+  if (parent.type !== "single") return "broken"
+  // Bo'sh variantlar saqlanmaydi — raqam to'ldirilganlari ichidan olinadi
+  const value = parent.options.filter((o) => o.text.trim()).findIndex((o) => o.key === c.answer)
+  return value < 0 ? "broken" : { question: at, value }
+}
+
+function ConditionSelect({ questions, index, locked, onChange }: {
+  questions: EditorQuestion[]
+  index: number
+  locked: boolean
+  onChange: (c: EditorCondition | null) => void
+}) {
+  const q = questions[index]
+  const parents = questions.slice(0, index).map((p, i) => ({ p, i })).filter(({ p }) => p.type === "yesno" || p.type === "single")
+  if (!parents.length && !q.showIf) return null
+  const broken = resolveCondition(questions, index) === "broken"
+  const short = (s: string) => (s.length > 60 ? `${s.slice(0, 60)}…` : s)
+  return (
+    <div className="mt-3">
+      <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--adm-text-2)]">
+        <GitBranch className="h-4 w-4 text-[var(--adm-accent)]" />
+        Qachon ko&apos;rinsin:
+        <select value={broken ? "broken" : q.showIf ? `${q.showIf.question}|${q.showIf.answer}` : ""} disabled={locked}
+          onChange={(e) => {
+            const [question, answer] = e.target.value.split("|")
+            onChange(question ? { question, answer } : null)
+          }}
+          className="adm-input h-9 min-w-0 max-w-full cursor-pointer rounded-xl px-2.5 text-xs font-semibold text-[var(--adm-text)] outline-none disabled:cursor-default"
+          style={broken ? { borderColor: "var(--role-admin)" } : undefined}>
+          {broken && <option value="broken" disabled>Shart buzilgan — qayta tanlang</option>}
+          <option value="">Har doim</option>
+          {parents.map(({ p, i }) => (
+            <optgroup key={p.key} label={`${i + 1}-savol: ${short(p.text.trim() || "matnsiz")}`}>
+              {(p.type === "yesno"
+                ? [{ key: "1", text: "Ha" }, { key: "0", text: "Yo'q" }]
+                : p.options.filter((o) => o.text.trim())
+              ).map((o) => <option key={o.key} value={`${p.key}|${o.key}`}>{`${i + 1}-savolga «${short(o.text)}» desa`}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {broken && (
+        <p className="mt-1.5 text-xs font-medium" style={{ color: "var(--role-admin)" }}>
+          Bu savol bog&apos;langan savol yoki javob o&apos;chirilgan yoxud pastga tushib qolgan.
+        </p>
+      )}
+    </div>
+  )
+}
 
 export const TYPE_ICON: Record<SurveyQuestionType, React.ElementType> = {
   single: CircleDot,
@@ -32,12 +104,14 @@ export function newQuestion(type: SurveyQuestionType): EditorQuestion {
     required: type !== "text",
     scaleMax: type === "scale" ? 5 : type === "rating" ? 5 : null,
     allowOther: false,
+    showIf: null,
     options: type === "single" || type === "multiple" ? [{ text: "", key: newKey() }, { text: "", key: newKey() }] : [],
   }
 }
 
-function QuestionCard({ q, index, total, locked, onChange, onMove, onDuplicate, onRemove }: {
+function QuestionCard({ q, questions, index, total, locked, onChange, onMove, onDuplicate, onRemove }: {
   q: EditorQuestion
+  questions: EditorQuestion[]
   index: number
   total: number
   locked: boolean
@@ -89,6 +163,8 @@ function QuestionCard({ q, index, total, locked, onChange, onMove, onDuplicate, 
       <textarea value={q.text} onChange={(e) => onChange({ ...q, text: e.target.value })} rows={2} maxLength={2000}
         placeholder="Savol matnini kiriting"
         className="adm-input w-full resize-y rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--adm-text)] outline-none placeholder:font-normal placeholder:text-[var(--adm-muted)]" />
+
+      <ConditionSelect questions={questions} index={index} locked={locked} onChange={(showIf) => onChange({ ...q, showIf })} />
 
       {hasOptions && (
         <div className="mt-3 flex flex-col gap-2">
@@ -172,7 +248,7 @@ export function QuestionBuilder({ questions, onChange, locked }: {
         </p>
       )}
       {questions.map((q, i) => (
-        <QuestionCard key={q.key} q={q} index={i} total={questions.length} locked={locked}
+        <QuestionCard key={q.key} q={q} questions={questions} index={i} total={questions.length} locked={locked}
           onChange={(nq) => update(i, nq)} onMove={(d) => move(i, d)} onDuplicate={() => duplicate(i)}
           onRemove={() => onChange(questions.filter((_, j) => j !== i))} />
       ))}

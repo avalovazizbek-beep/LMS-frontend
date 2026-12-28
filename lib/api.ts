@@ -3853,6 +3853,9 @@ export interface SurveyTargetRule {
 }
 
 export interface SurveyOption { id?: number; text: string }
+/** Savol qachon ko'rinadi: oldingi savolga (question — 0 dan tartib raqami) berilgan
+ *  javobga qarab. value: ha/yo'q — 1/0, bitta tanlovli — variant tartib raqami. */
+export interface SurveyShowIf { question: number; value: number }
 export interface SurveyQuestion {
   id?: number
   type: SurveyQuestionType
@@ -3861,6 +3864,7 @@ export interface SurveyQuestion {
   scaleMax: number | null
   allowOther: boolean
   options: SurveyOption[]
+  showIf?: SurveyShowIf | null
 }
 
 export interface SurveyBase {
@@ -3905,7 +3909,12 @@ export interface SurveySummary {
   activeTarget: number
 }
 
-export type StoredSurveyQuestion = Omit<SurveyQuestion, "id" | "options"> & { id: number; options: { id: number; text: string }[] }
+export type StoredSurveyQuestion = Omit<SurveyQuestion, "id" | "options"> & {
+  id: number
+  options: { id: number; text: string }[]
+  /** Shartli savol ko'ringanda majburiymi (`required` unda eski ilova uchun false keladi) */
+  requiredWhenShown?: boolean
+}
 
 export interface SurveyDetail extends SurveyBase {
   targets: SurveyTargetRule[]
@@ -3954,6 +3963,7 @@ export interface SurveyQuestionResult {
   type: SurveyQuestionType
   text: string
   required: boolean
+  showIfText?: string | null
   answered: number
   skipped: number
   options?: { id: number; text: string; count: number; percent: number }[]

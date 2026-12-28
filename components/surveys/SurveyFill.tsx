@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react"
 import { Star, CheckCircle2, AlertCircle, RefreshCw, Send, Check } from "lucide-react"
 import type { StoredSurveyQuestion, SurveyAnswerValue } from "@/lib/api"
+import { visibleQuestions } from "./surveyUi"
 
 /* So'rovnomani to'ldirish formasi — talaba/o'qituvchi sahifasi va admin
    "Oldindan ko'rish" oynasi uchun umumiy. Ranglar --lms-* tokenlarida
@@ -189,7 +190,7 @@ function QuestionInput({ q, value, onChange, disabled }: {
   )
 }
 
-export function SurveyFill({ questions, onSubmit, preview = false }: {
+export function SurveyFill({ questions: allQuestions, onSubmit, preview = false }: {
   questions: StoredSurveyQuestion[]
   /** Berilmasa — faqat ko'rish (admin oldindan ko'rishi) */
   onSubmit?: (answers: Answers) => Promise<void>
@@ -201,7 +202,9 @@ export function SurveyFill({ questions, onSubmit, preview = false }: {
   const [error, setError] = useState("")
   const refs = useRef<Record<number, HTMLElement | null>>({})
 
-  const requiredIds = useMemo(() => questions.filter((q) => q.required).map((q) => q.id), [questions])
+  // Shartli savollar javobga qarab ochiladi/yopiladi; yopilganining javobi yuborilmaydi
+  const questions = useMemo(() => visibleQuestions(allQuestions, answers), [allQuestions, answers])
+  const isRequired = (q: StoredSurveyQuestion) => q.requiredWhenShown ?? q.required
   const answeredCount = questions.filter((q) => isAnswered(q, answers[q.id])).length
   const progress = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0
 
@@ -212,7 +215,7 @@ export function SurveyFill({ questions, onSubmit, preview = false }: {
 
   async function submit() {
     setError("")
-    const lack = requiredIds.filter((id) => !isAnswered(questions.find((q) => q.id === id)!, answers[id]))
+    const lack = questions.filter((q) => isRequired(q) && !isAnswered(q, answers[q.id])).map((q) => q.id)
     if (lack.length) {
       setMissing(new Set(lack))
       setError(`${lack.length} ta majburiy savolga javob berilmagan`)
@@ -263,7 +266,7 @@ export function SurveyFill({ questions, onSubmit, preview = false }: {
               <div className="min-w-0 flex-1">
                 <p className="whitespace-pre-wrap break-words text-[15px] font-medium leading-snug" style={{ color: "var(--lms-primary)" }}>
                   {q.text}
-                  {q.required && <span className="ml-1" style={{ color: "#e11d48" }} aria-label="majburiy">*</span>}
+                  {isRequired(q) && <span className="ml-1" style={{ color: "#e11d48" }} aria-label="majburiy">*</span>}
                 </p>
                 {q.type === "multiple" && <p className="mt-0.5 text-xs" style={{ color: "var(--lms-muted)" }}>Bir nechta javob belgilash mumkin</p>}
               </div>
