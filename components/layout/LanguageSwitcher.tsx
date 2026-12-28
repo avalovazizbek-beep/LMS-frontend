@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useRef, useEffect, type ReactNode } from "react"
+import { useState, useRef, useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { Languages, ChevronDown } from "lucide-react"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { LANGUAGES } from "@/lib/i18n/translations"
+import { getNewAlphabetSite, getOldAlphabet, setOldAlphabet, subscribeNewAlphabet } from "@/lib/newAlphabet"
 
 /**
  * `buttonClassName` berilsa, tugma o'sha klasslar bilan chiziladi (admin panel,
@@ -12,6 +13,8 @@ import { LANGUAGES } from "@/lib/i18n/translations"
 export function LanguageSwitcher({ buttonClassName, icon }: { buttonClassName?: string; icon?: ReactNode } = {}) {
   const { lang, setLang, t } = useLanguage()
   const [open, setOpen] = useState(false)
+  const newAlphabet = useSyncExternalStore(subscribeNewAlphabet, getNewAlphabetSite, () => false)
+  const oldAlphabet = useSyncExternalStore(subscribeNewAlphabet, getOldAlphabet, () => false)
   const ref = useRef<HTMLDivElement>(null)
   const current = LANGUAGES.find(l => l.code === lang) ?? LANGUAGES[0]
 
@@ -54,7 +57,7 @@ export function LanguageSwitcher({ buttonClassName, icon }: { buttonClassName?: 
               onClick={() => { setLang(l.code); setOpen(false) }}
               className="w-full text-left px-3 py-2 text-xs transition-colors hover:bg-[#f6f9ff]"
               style={{
-                color: l.code === lang ? "#1cc2dc" : "#012970",
+                color: l.code === lang ? "#1cc2dc" : "var(--lms-primary, #012970)",
                 fontWeight: l.code === lang ? 600 : 400,
                 fontFamily: "var(--font-poppins)",
               }}
@@ -62,6 +65,25 @@ export function LanguageSwitcher({ buttonClassName, icon }: { buttonClassName?: 
               {l.label}
             </button>
           ))}
+          {/* Sayt yangi alifboda bo'lsa — shu odam o'zi uchun eskisini yoqadi */}
+          {newAlphabet && lang === "uz" && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={oldAlphabet}
+              onClick={() => setOldAlphabet(!oldAlphabet)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#f6f9ff]"
+              style={{ color: "var(--lms-primary, #012970)", fontFamily: "var(--font-poppins)", borderTop: "1px solid rgba(1,41,112,0.1)" }}
+            >
+              <span>
+                {t("langSwitcher.oldAlphabet")}
+                <span className="block text-[10px] opacity-60">o&apos; g&apos; sh ch</span>
+              </span>
+              <span aria-hidden className="relative h-5 w-9 shrink-0 rounded-full transition-colors" style={{ backgroundColor: oldAlphabet ? "#1cc2dc" : "#b9c7da" }}>
+                <span className="absolute top-0.5 h-4 w-4 rounded-full bg-[#fff] shadow transition-all" style={{ left: oldAlphabet ? 18 : 2 }} />
+              </span>
+            </button>
+          )}
         </div>
       )}
     </div>

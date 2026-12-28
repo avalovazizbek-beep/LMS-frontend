@@ -1,4 +1,5 @@
 import { siteApi, type WinterConfig } from "@/lib/api"
+import { currentOwner } from "@/lib/accountKey"
 
 /* Qishki bezak holati (qor, archa shoxlari, qorbobo). Admin «Sozlamalar»da
    boshqaradi; sozlama sahifasi setWinter() bilan natijani shu zahoti ko'rsatadi.
@@ -12,20 +13,6 @@ let paused = false
 /** Shu hisob egasi yuqori paneldagi tugma bilan qorni o'zi uchun to'xtatgan */
 let userOff = false
 let owner = ""
-
-/** Kirgan hisobni tokendan aniqlaydi (bir kompyuterda bir necha kishi kirishi mumkin) */
-function currentOwner(): string {
-  try {
-    const token = localStorage.getItem("lms_token")
-    const part = token?.split(".")[1]
-    if (!part) return ""
-    const bin = atob(part.replace(/-/g, "+").replace(/_/g, "/"))
-    const json = new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)))
-    const p = JSON.parse(json) as Record<string, unknown>
-    const id = p.id ?? p.userId ?? p.hemisLogin ?? p.username
-    return id != null && id !== "" ? `${String(p.role ?? "user")}:${String(id)}` : ""
-  } catch { return "" }
-}
 
 /** Hisob almashganda (chiqib boshqasi kirganda) shu odamning tanlovini o'qiydi */
 export function syncWinterOwner() {

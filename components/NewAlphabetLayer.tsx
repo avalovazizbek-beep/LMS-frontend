@@ -1,14 +1,16 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
+import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import {
-  getNewAlphabet, hasOldLetters, loadNewAlphabet, restoreNewAlphabet, subscribeNewAlphabet,
+  getNewAlphabet, hasOldLetters, loadNewAlphabet, restoreNewAlphabet, subscribeNewAlphabet, syncOldAlphabet,
   toNewLatin, toNewLatinToken,
 } from "@/lib/newAlphabet"
 
 /* ── Yangi o'zbek alifbosi qatlami (2026-12-18) ─────────────────────────
-   Admin yoqqan va til o'zbekcha (lotin) bo'lsa:
+   Admin yoqqan, til o'zbekcha (lotin) va foydalanuvchi til menyusida
+   «Eski alifbo»ni yoqmagan bo'lsa:
    1) Sahifadagi barcha matn (menyular, ismlar, fan nomlari, server
       xabarlari) yangi alifboda ko'rsatiladi. Matn tugunlari joyida
       o'zgartiriladi (React tugunlarni almashtirmaydi), o'chirilganda yoki
@@ -25,7 +27,12 @@ const ATTRS = ["placeholder", "title", "aria-label"] as const
 
 export default function NewAlphabetLayer() {
   const { lang } = useLanguage()
+  const pathname = usePathname()
   const enabled = useSyncExternalStore(subscribeNewAlphabet, getNewAlphabet, () => false)
+
+  // Avval shaxsiy tanlov o'qiladi — eski alifbodagi odamda sahifa bir lahza ham o'girilmasin.
+  // Kirish/chiqishda sahifa almashadi, shu payt hisob qayta tekshiriladi.
+  useEffect(() => { syncOldAlphabet() }, [pathname])
 
   useEffect(() => {
     restoreNewAlphabet()

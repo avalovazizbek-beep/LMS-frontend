@@ -1,4 +1,5 @@
 import { siteApi } from "@/lib/api"
+import { currentOwner } from "@/lib/accountKey"
 
 /* ── Yangi o'zbek alifbosi (2026-12-18) ────────────────────────────────
    Admin «Sozlamalar»da yoqadi. Yoqilganda o'zbek (lotin) tilidagi sayt
@@ -83,7 +84,34 @@ export function subscribeNewAlphabet(fn: () => void) {
   return () => { listeners.delete(fn) }
 }
 
-export const getNewAlphabet = () => enabled === true
+/** Admin yoqqan va foydalanuvchi o'zi uchun eski alifboni tanlamagan */
+export const getNewAlphabet = () => enabled === true && !userOld
+/** Admin sozlamasining o'zi (til menyusidagi tugma shunga qarab chiqadi) */
+export const getNewAlphabetSite = () => enabled === true
+
+/* Shaxsiy tanlov: til menyusidagi «Eski alifbo». Har bir hisob uchun alohida
+   ("lms_old_alphabet:<rol>:<id>"), kirish sahifasida — "mehmon". */
+const OLD_PREFIX = "lms_old_alphabet:"
+let userOld = false
+const oldKey = () => OLD_PREFIX + (currentOwner() || "mehmon")
+
+export const getOldAlphabet = () => userOld
+
+/** Sahifa ochilganda va hisob almashganda shu odamning tanlovini o'qiydi */
+export function syncOldAlphabet() {
+  let next = false
+  try { next = localStorage.getItem(oldKey()) === "1" } catch { /* storage yopiq */ }
+  if (next === userOld) return
+  userOld = next
+  listeners.forEach((fn) => fn())
+}
+
+export function setOldAlphabet(value: boolean) {
+  if (userOld === value) return
+  userOld = value
+  try { if (value) localStorage.setItem(oldKey(), "1"); else localStorage.removeItem(oldKey()) } catch { /* storage yopiq */ }
+  listeners.forEach((fn) => fn())
+}
 
 export function setNewAlphabet(next: boolean) {
   if (enabled === next) return

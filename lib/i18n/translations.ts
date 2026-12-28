@@ -3065,6 +3065,7 @@ export const dictionary: Record<string, DictEntry> = {
   "theme.dark":            { uz: "Tun rejimi",              ru: "Тёмная тема",              en: "Dark mode",             kaa: "Túngi rejim" },
   "sidebar.murojaatlar":   { uz: "Murojaatlar",             ru: "Обращения",                en: "Support requests",      kaa: "Múrájatlar" },
   "sidebar.surveys":       { uz: "So'rovnomalar",           ru: "Опросы",                   en: "Surveys",               kaa: "Sorawnamalar" },
+  "langSwitcher.oldAlphabet": { uz: "Eski alifbo", ru: "Старый алфавит", en: "Old alphabet", kaa: "Eski álipbe" },
   "langSwitcher.label":    { uz: "Tilni tanlash",           ru: "Выбор языка",              en: "Choose language",       kaa: "Tildi tańlaw" },
 
   // ── Login sahifasi ───────────────────────────────────────────────────
