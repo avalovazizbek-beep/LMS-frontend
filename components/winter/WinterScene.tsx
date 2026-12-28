@@ -7,6 +7,7 @@ import { getWinter, getWinterPaused, getWinterUserOff, loadWinter, restoreWinter
 import { SnowCanvas } from "./SnowCanvas"
 import { SnowmanParts } from "./SnowmanParts"
 import { SnowRoller } from "./SnowRoller"
+import { TiltPrompt } from "./TiltPrompt"
 import styles from "./winter.module.css"
 import "./winter-page.css"
 
@@ -114,6 +115,7 @@ export default function WinterScene() {
           <SnowRoller />
         </>
       )}
+      {!reduced && !userOff && scene === "full" && <TiltPrompt />}
       {!reduced && !userOff && <SnowCanvas speed={config.speed} dark={resolvedTheme === "dark"} className={styles.snow} />}
     </>
   )

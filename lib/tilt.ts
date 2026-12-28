@@ -1,20 +1,44 @@
 /* Telefon qiyaligi (giroskop): qor haqiqiy "past" tomonga yog'ishi uchun.
    Ma'lumot faqat shu sahifada ishlatiladi, hech qayerga yuborilmaydi.
 
-   Android — ruxsatsiz ishlaydi. iPhone (Safari) ruxsatni faqat barmoq
-   tekkanda so'rashga imkon beradi — askTilt() qor sudralganda chaqiriladi. */
+   Android — ruxsatsiz ishlaydi. iPhone ruxsatni faqat haqiqiy tugma bosilganda
+   so'rashga imkon beradi (sudrash hisobga o'tmasligi mumkin) — TiltPrompt oynasi. */
 
 type AskableEvent = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<"granted" | "denied"> }
 
-let asked = false
-/** iPhone'da ruxsat so'raydi (bir marta); boshqa qurilmalarda hech narsa qilmaydi */
+/** off — oyna kerak emas, ask — ruxsat so'rash kerak, blocked — ruxsat rad etilgan */
+export type TiltState = "off" | "ask" | "blocked"
+const DISMISS_KEY = "lms_tilt_dismissed"
+let state: TiltState = "off"
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach(fn => fn())
+const setState = (next: TiltState) => { state = next; emit() }
+
+export const getTiltState = () => state
+export function subscribeTilt(fn: () => void) {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+
+function request(): Promise<"granted" | "denied"> | null {
+  if (typeof DeviceOrientationEvent === "undefined") return null
+  return (DeviceOrientationEvent as AskableEvent).requestPermission?.() ?? null
+}
+
+/** Sahifa ochilganda: ruxsat avval berilgan bo'lsa iPhone jim tasdiqlaydi, aks holda xato qaytaradi */
+export function checkTilt() {
+  try { if (localStorage.getItem(DISMISS_KEY) === "1") return } catch { /* storage yopiq */ }
+  request()?.then(r => setState(r === "granted" ? "off" : "blocked"), () => setState("ask"))
+}
+
+/** Faqat tugma bosilganda chaqiriladi */
 export function askTilt() {
-  if (asked || typeof DeviceOrientationEvent === "undefined") return
-  const ask = (DeviceOrientationEvent as AskableEvent).requestPermission
-  if (!ask) return
-  asked = true
-  // NotAllowedError — barmoq harakati hisobga o'tmagan: keyingi safar yana so'raladi
-  ask.call(DeviceOrientationEvent).catch(() => { asked = false })
+  request()?.then(r => setState(r === "granted" ? "off" : "blocked"), () => setState("ask"))
+}
+
+export function dismissTilt() {
+  try { localStorage.setItem(DISMISS_KEY, "1") } catch { /* storage yopiq */ }
+  setState("off")
 }
 
 /** Og'irlik kuchining ekrandagi yo'nalishi (x — o'ngga, y — pastga, uzunligi 0..1) */
@@ -39,5 +63,14 @@ export function watchTilt(fn: (x: number, y: number) => void) {
     fn(x, y)
   }
   window.addEventListener("deviceorientation", onTilt)
-  return () => window.removeEventListener("deviceorientation", onTilt)
+  // iPhone: ruxsatdan oldin qo'shilgan tinglovchi jim qolishi mumkin — holat o'zgarsa qayta ulaymiz
+  const reconnect = () => {
+    window.removeEventListener("deviceorientation", onTilt)
+    window.addEventListener("deviceorientation", onTilt)
+  }
+  const unsubscribe = subscribeTilt(reconnect)
+  return () => {
+    unsubscribe()
+    window.removeEventListener("deviceorientation", onTilt)
+  }
 }

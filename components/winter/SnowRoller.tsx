@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react"
 import { SnowmanParts } from "./SnowmanParts"
-import { askTilt } from "@/lib/tilt"
 import styles from "./winter.module.css"
 
 /* Qor o'yini: pastdagi qor uyumida sichqoncha yoki barmoq bilan sudralsa dumaloq paydo bo'lib,
@@ -422,12 +421,8 @@ export function SnowRoller() {
       if (!armed || armed.ball || Math.abs(t.clientX - armed.x) > Math.abs(t.clientY - armed.y)) e.preventDefault()
       else armed = null
     }
-    // iPhone: qor bilan o'ynagan odamdan bir marta giroskop ruxsati so'raladi
-    let played = false
-    const onTouchEnd = () => { if (played) { played = false; askTilt() } }
     const onUp = (e?: PointerEvent) => {
       if (e && !e.isPrimary) return
-      played = dragged
       armed = null
       release()
       if (dragged) { dragged = false; swallowClick() }
@@ -446,7 +441,6 @@ export function SnowRoller() {
     window.addEventListener("pointerup", onUp, true)
     window.addEventListener("pointercancel", onCancel)
     window.addEventListener("touchmove", onTouchMove, { passive: false })
-    window.addEventListener("touchend", onTouchEnd)
     window.addEventListener("blur", onCancel)
     document.addEventListener("selectstart", block)
     document.addEventListener("dragstart", block)
@@ -461,7 +455,6 @@ export function SnowRoller() {
       window.removeEventListener("pointerup", onUp, true)
       window.removeEventListener("pointercancel", onCancel)
       window.removeEventListener("touchmove", onTouchMove)
-      window.removeEventListener("touchend", onTouchEnd)
       window.removeEventListener("blur", onCancel)
       document.removeEventListener("selectstart", block)
       document.removeEventListener("dragstart", block)

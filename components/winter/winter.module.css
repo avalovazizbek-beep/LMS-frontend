@@ -97,6 +97,25 @@
 .sparkle {
   animation: twinkle 2.6s ease-in-out infinite;
 }
+/* ── iPhone: qiyalik ruxsati oynachasi (qor ustida, qorboboning chap yonida) ── */
+.tilt {
+  position: fixed;
+  left: 10px;
+  right: calc(var(--winter-man-right) + var(--winter-man) + 8px);
+  bottom: calc(var(--winter-ground) + 8px);
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 380px;
+  padding: 8px 4px 8px 10px;
+  border: 1px solid var(--lms-border);
+  border-radius: 12px;
+  background: var(--lms-cell);
+  color: var(--lms-primary);
+  box-shadow: 0 6px 24px rgba(1, 41, 112, 0.18);
+}
+
 /* ── Qor dumalatish (SnowRoller) ─────────────────────────────────── */
 .roller {
   position: fixed;
@@ -156,7 +175,7 @@
   }
 }
 @media print {
-  .snow, .fir, .ground, .man, .roller {
+  .snow, .fir, .ground, .man, .roller, .tilt {
     display: none;
   }
 }
