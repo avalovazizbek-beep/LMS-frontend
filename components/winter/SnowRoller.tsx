@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react"
 import { SnowmanParts } from "./SnowmanParts"
 import styles from "./winter.module.css"
 
-/* Qor o'yini: pastdagi qor uyumida sichqoncha bilan sudralsa dumaloq paydo bo'lib,
+/* Qor o'yini: pastdagi qor uyumida sichqoncha yoki barmoq bilan sudralsa dumaloq paydo bo'lib,
    dumalagan sari kattalashadi. Ikki tayyor dumaloq bir-biriga tegsa — biri
    ikkinchisining ustiga chiqib, qorboboga aylanadi.
 
    Hech narsa bosishni to'smaydi: tinglovchi window'da turadi, sudrash 6px dan
-   keyin boshlanadi, oddiy bosish esa ostidagi tugma yoki kartaga o'tadi. */
+   keyin boshlanadi, oddiy bosish esa ostidagi tugma yoki kartaga o'tadi. Telefonda yon tomonga
+   sudrash dumaloq yasaydi, tik surish esa sahifani odatdagidek aylantiradi. */
 
 const DRAG_START = 6
 const MAX_BALLS = 5
@@ -343,9 +344,11 @@ export function SnowRoller() {
       raf = requestAnimationFrame(frame)
     }
 
-    const ballAt = (x: number, y: number) =>
-      balls.findLast(b => !b.melting && Math.hypot(b.x - x, b.y - (y - top)) < b.r + 4) ?? null
-    const onSnow = (x: number, y: number) => x < root.clientWidth && y > window.innerHeight - ground * 0.8
+    // Barmoq yo'g'on, telefonda dumaloq va qor esa kichik — tegish joyi kengroq
+    const ballAt = (x: number, y: number, touch = false) =>
+      balls.findLast(b => !b.melting && Math.hypot(b.x - x, b.y - (y - top)) < b.r + (touch ? 16 : 4)) ?? null
+    const onSnow = (x: number, y: number, touch = false) =>
+      x < root.clientWidth && y > window.innerHeight - (touch ? ground + 12 : ground * 0.8)
 
     const setCursor = (value: "grab" | "grabbing" | null) => {
       if (value) root.dataset.snowGrab = value
@@ -371,20 +374,23 @@ export function SnowRoller() {
     let dragged = false
     let hovered: EventTarget | null = null, hoverBlocked = false
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "touch" || e.button !== 0) return
+      if (!e.isPrimary || e.button !== 0) return
+      const touch = e.pointerType === "touch"
       dragged = false
-      const ball = ballAt(e.clientX, e.clientY)
-      if ((!ball && !onSnow(e.clientX, e.clientY)) || belongsToPage(e.target)) return
+      const ball = ballAt(e.clientX, e.clientY, touch)
+      if ((!ball && !onSnow(e.clientX, e.clientY, touch)) || belongsToPage(e.target)) return
       armed = { x: e.clientX, y: e.clientY, ball }
     }
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return
+      if (!e.isPrimary) return
       px = e.clientX
       py = e.clientY
       if ((armed || held) && !(e.buttons & 1)) { onUp(); return }
       if (held) { kick(); return }
       if (armed) {
         if (Math.hypot(px - armed.x, py - armed.y) < DRAG_START) return
+        // Barmoq tik ketdi — bu sahifani aylantirish, dumaloq yasalmaydi
+        if (e.pointerType === "touch" && !armed.ball && Math.abs(py - armed.y) >= Math.abs(px - armed.x)) { armed = null; return }
         const now = performance.now()
         let ball = armed.ball && balls.includes(armed.ball) ? armed.ball : null
         if (!ball) {
@@ -401,12 +407,22 @@ export function SnowRoller() {
         kick()
         return
       }
-      if (e.buttons) return
+      if (e.buttons || e.pointerType === "touch") return
       if (!ballAt(px, py) && !onSnow(px, py)) { setCursor(null); return }
       if (e.target !== hovered) { hovered = e.target; hoverBlocked = belongsToPage(e.target) }
       setCursor(hoverBlocked ? null : "grab")
     }
-    const onUp = () => {
+    /* Telefon: birinchi siljish yon tomonga bo'lsa (yoki dumaloq ushlangan bo'lsa) sahifa
+       aylanmaydi — aks holda brauzer barmoqni o'ziga olib, sudrashni uzib qo'yadi. */
+    const onTouchMove = (e: TouchEvent) => {
+      if (!armed && !held && !dragged) return
+      const t = e.touches[0]
+      if (e.touches.length > 1 || !e.cancelable) { onCancel(); return }
+      if (!armed || armed.ball || Math.abs(t.clientX - armed.x) > Math.abs(t.clientY - armed.y)) e.preventDefault()
+      else armed = null
+    }
+    const onUp = (e?: PointerEvent) => {
+      if (e && !e.isPrimary) return
       armed = null
       release()
       if (dragged) { dragged = false; swallowClick() }
@@ -424,6 +440,7 @@ export function SnowRoller() {
     window.addEventListener("pointermove", onMove, { passive: true, capture: true })
     window.addEventListener("pointerup", onUp, true)
     window.addEventListener("pointercancel", onCancel)
+    window.addEventListener("touchmove", onTouchMove, { passive: false })
     window.addEventListener("blur", onCancel)
     document.addEventListener("selectstart", block)
     document.addEventListener("dragstart", block)
@@ -437,6 +454,7 @@ export function SnowRoller() {
       window.removeEventListener("pointermove", onMove, true)
       window.removeEventListener("pointerup", onUp, true)
       window.removeEventListener("pointercancel", onCancel)
+      window.removeEventListener("touchmove", onTouchMove)
       window.removeEventListener("blur", onCancel)
       document.removeEventListener("selectstart", block)
       document.removeEventListener("dragstart", block)
@@ -459,16 +477,31 @@ function BuiltSnowman({ man }: { man: Man }) {
   // Kattasi kabi: sichqoncha yaqinlashsa shaffof. Lekin yangi yasalgani kursor
   // ostida turadi — kursor bir marta uzoqlashmaguncha to'liq ko'rinib tursin.
   useEffect(() => {
-    let left = false
-    const onMove = (e: PointerEvent) => {
+    let left = false, timer = 0
+    const isNear = (e: PointerEvent) => {
       const box = ref.current?.getBoundingClientRect()
-      if (!box || e.pointerType === "touch") return
-      const near = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top
+      return !!box && e.clientX > box.left && e.clientX < box.right && e.clientY > box.top
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return
+      const near = isNear(e)
       if (!near) left = true
       setAway(near && left && !e.buttons)
     }
+    // Telefonda: ustiga tegilsa 3 soniya shaffof
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !isNear(e)) return
+      setAway(true)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setAway(false), 3000)
+    }
     window.addEventListener("pointermove", onMove, { passive: true })
-    return () => window.removeEventListener("pointermove", onMove)
+    window.addEventListener("pointerdown", onDown, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerdown", onDown)
+    }
   }, [])
 
   return (
