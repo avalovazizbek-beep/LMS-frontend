@@ -8,6 +8,7 @@ import { Loading, ApiError } from "@/components/ui/ApiState"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { fmtDate } from "@/components/surveys/surveyUi"
 import { AnnouncementContent } from "@/components/announcements/AnnouncementContent"
+import { ReplyBox } from "@/components/announcements/ReplyBox"
 
 export default function YoriqnomaPage() {
   const { t } = useLanguage()
@@ -37,6 +38,7 @@ export default function YoriqnomaPage() {
                   {fmtDate(item.createdAt)}
                 </span>
               } />
+            {item.allowReply && <div className="px-5 pb-4"><ReplyBox id={item.id} replied={!!item.replied} /></div>}
           </div>
         ))}
       </div>

@@ -6,6 +6,7 @@ import { X, ChevronLeft, ChevronRight, Send, Loader2 } from "lucide-react"
 import { announcementsApi, type Announcement } from "@/lib/api"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { AnnouncementContent } from "@/components/announcements/AnnouncementContent"
+import { ReplyBox } from "@/components/announcements/ReplyBox"
 
 /** Rejalashtirilgan e'lon vaqti kelganda sahifa yangilanmasa ham chiqsin */
 const RECHECK_MS = 4 * 60_000
@@ -117,6 +118,13 @@ export function AnnouncementModal() {
 
         <div className="overflow-y-auto flex-1">
           <AnnouncementContent item={current} fileUrl={announcementsApi.fileUrl(current.id)} />
+
+          {current.allowReply && !current.requireReply && (
+            <div className="px-5 pb-4">
+              <ReplyBox key={current.id} id={current.id} replied={!!current.replied}
+                onSent={() => setItems(list => list.map(a => (a.id === current.id ? { ...a, replied: true } : a)))} />
+            </div>
+          )}
 
           {currentNeedsReply && (
             <div className="px-5 pb-4 flex flex-col gap-2">

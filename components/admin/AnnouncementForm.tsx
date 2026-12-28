@@ -63,6 +63,8 @@ export function AnnouncementForm({ editing, onSaved, onCancel }: {
   const [audience, setAudience] = useState<AnnouncementAudience>(editing?.audience ?? "all")
   // Faqat xodimlarga e'londa: javob yozmaguncha yopilmaydi
   const [requireReply, setRequireReply] = useState(!!editing?.requireReply)
+  // Talabalar / hammaga: javob maydoni chiqadi, lekin yozish ixtiyoriy
+  const [allowReply, setAllowReply] = useState(!!editing?.allowReply)
   const [linkUrl, setLinkUrl] = useState(editing?.linkUrl ?? "")
   const [linkOpen, setLinkOpen] = useState(!!editing?.linkUrl)
   const [isImportant, setIsImportant] = useState(!!editing?.isImportant)
@@ -130,6 +132,7 @@ export function AnnouncementForm({ editing, onSaved, onCancel }: {
       message: message.trim() || null,
       audience,
       requireReply: audience === "employee" && requireReply,
+      allowReply: audience !== "employee" && allowReply,
       linkUrl: linkUrl.trim() || null,
       isImportant,
       notify,
@@ -162,7 +165,7 @@ export function AnnouncementForm({ editing, onSaved, onCancel }: {
         await adminApi.createAnnouncement({ ...body, isDraft: asDraft })
       }
       if (!editing) {
-        setTitle(""); setMessage(""); setAudience("all"); setRequireReply(false)
+        setTitle(""); setMessage(""); setAudience("all"); setRequireReply(false); setAllowReply(false)
         setLinkUrl(""); setLinkOpen(false); setIsImportant(false); setNotify(false)
         setScheduled(false); setStartsAt(""); setEndsAt(""); pickFile(null)
         setDone(asDraft ? t("adminElonlar.draftSaved") : t("adminElonlar.createdMsg"))
@@ -243,6 +246,10 @@ export function AnnouncementForm({ editing, onSaved, onCancel }: {
       {audience === "employee" && (
         <SwitchRow icon={<Send className="w-3.5 h-3.5" />} color="#7c3aed" on={requireReply} onChange={setRequireReply}
           label={t("adminElonlar.requireReply")} hint={t("adminElonlar.requireReplyHint")} />
+      )}
+      {audience !== "employee" && (
+        <SwitchRow icon={<Send className="w-3.5 h-3.5" />} color="#0e58a8" on={allowReply} onChange={setAllowReply}
+          label={t("adminElonlar.allowReply")} hint={t("adminElonlar.allowReplyHint")} />
       )}
 
       {/* Fayl va havola */}

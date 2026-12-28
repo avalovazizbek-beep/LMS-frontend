@@ -60,8 +60,8 @@ function Pill({ color, children }: { color: string; children: React.ReactNode })
   return <span className="adm-pill" style={{ "--c": color, fontSize: 11, padding: "2px 9px", ...font } as CssVars}>{children}</span>
 }
 
-/* ── "Javoblar" bo'limi: javob talab qilingan e'lonni tanlab, xodimlar
-   yozgan javoblarni ko'rish ─────────────────────────────────────────── */
+/* ── "Javoblar" bo'limi: javob talab qilingan e'lonni tanlab,
+   yozilgan javoblarni ko'rish ─────────────────────────────────────────── */
 function RepliesPanel({ items, selectedId, onSelect }: {
   items: AdminAnnouncement[]
   selectedId: number | null
@@ -70,7 +70,7 @@ function RepliesPanel({ items, selectedId, onSelect }: {
   const { t, locale } = useLanguage()
   const [replies, setReplies] = useState<AnnouncementReply[] | null>(null)
   const [loading, setLoading] = useState(false)
-  const withReplies = items.filter(a => a.requireReply)
+  const withReplies = items.filter(a => a.requireReply || a.allowReply || (a.replyCount ?? 0) > 0)
 
   useEffect(() => {
     if (selectedId == null) return
@@ -207,6 +207,7 @@ function AnnouncementRow({ a, state, active, onView, onEdit, onToggle, onDelete,
             {t(AUDIENCES.find(o => o.value === a.audience)?.labelKey ?? "adminElonlar.audienceAll")}
           </Pill>
           {a.requireReply && <Pill color="var(--role-dean)">{t("adminElonlar.requireReplyBadge")}</Pill>}
+          {a.allowReply && <Pill color="var(--adm-accent)">{t("adminElonlar.allowReplyBadge")}</Pill>}
         </div>
 
         {a.title && a.message && (
@@ -237,7 +238,7 @@ function AnnouncementRow({ a, state, active, onView, onEdit, onToggle, onDelete,
           </div>
 
           <div className="flex items-center gap-0.5 ml-auto">
-            {a.requireReply && (
+            {(a.requireReply || a.allowReply) && (
               <button type="button" onClick={onReplies}
                 className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 mr-1 rounded-[6px]"
                 style={{ backgroundColor: "color-mix(in srgb, var(--role-dean) 12%, transparent)", color: "var(--role-dean)", ...font }}>

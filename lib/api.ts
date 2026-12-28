@@ -3480,6 +3480,8 @@ export interface Announcement {
   audience: AnnouncementAudience
   /** Javob yozmaguncha e'lon yopilmaydi (faqat xodimlarga e'lon) */
   requireReply?: boolean
+  /** Javob yozish mumkin, lekin ixtiyoriy (talabalar / hammaga e'lon) */
+  allowReply?: boolean
   /** Joriy foydalanuvchi javob yozib bo'lganmi */
   replied?: boolean
   file: AnnouncementFileInfo | null
@@ -3496,6 +3498,8 @@ export interface AnnouncementInput {
   message: string | null
   audience: AnnouncementAudience
   requireReply?: boolean
+  /** Javob yozish mumkin, lekin ixtiyoriy (talabalar / hammaga e'lon) */
+  allowReply?: boolean
   startsAt?: string | null
   endsAt?: string | null
   isImportant?: boolean
